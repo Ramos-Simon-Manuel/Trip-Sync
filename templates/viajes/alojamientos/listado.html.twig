@@ -1,0 +1,131 @@
+{# Listado de alojamientos del viaje	
+CTAs:
+- Nueva alojamiento (si es admin)
+- Proponer alojamiento (si no es admin)
+#}
+{% extends 'base_app.html.twig' %}
+
+{% block title %}
+	{{ title }}
+{% endblock %}
+
+{% block content %}
+	<div
+		class="container py-4">
+		{# Navegación unificada: breadcrumb + pestañas del viaje #}
+		{% include 'secciones/_navigation.html.twig' with {
+        viaje: viaje,
+        seccionActiva: 'alojamientos'
+    } %}
+
+		<section aria-labelledby="listado-alojamientos-title">
+			<div class="d-flex justify-content-between align-items-center mb-4">
+				<div>
+					<h1 id="listado-alojamientos-title" class="mb-2">Alojamientos del viaje</h1>
+					<p class="text-muted">{{ alojamientos|length }}
+						alojamiento(s) reservado(s)</p>
+				</div>
+				<div>
+					{% if esAdmin %}
+						<a href="{{ path('viajes_alojamientos_nuevo', {'id': viaje.id}) }}" class="btn btn-primary">
+							Nuevo alojamiento
+						</a>
+					{% else %}
+						<a href="{{ path('viajes_propuesta_alojamiento', {'id': viaje.id}) }}" class="btn btn-success">
+							Proponer alojamiento
+						</a>
+					{% endif %}
+				</div>
+			</div>
+
+		{% if alojamientos is empty %}
+			<div class="card">
+				<div class="card-body text-center">
+					<h5>No hay alojamientos reservados</h5>
+					<p class="text-muted">Comienza añadiendo el primer alojamiento de tu viaje.</p>
+					{% if esAdmin %}
+						<a href="{{ path('viajes_alojamientos_nuevo', {'id': viaje.id}) }}" class="btn btn-primary">
+							Crear primer alojamiento
+						</a>
+					{% else %}
+						<a href="{{ path('viajes_propuesta_alojamiento', {'id': viaje.id}) }}" class="btn btn-success">
+							Proponer alojamiento
+						</a>
+					{% endif %}
+				</div>
+			</div>
+		{% else %}
+			<div class="row">
+				{% for alojamiento in alojamientos %}
+					<div class="col-md-6 col-lg-4 mb-3">
+						<div class="card h-100">
+							<div class="card-body">
+								<div class="d-flex justify-content-between align-items-start mb-3">
+									<div class="flex-grow-1">
+										<div class="d-flex align-items-center mb-2">
+											<i class="fas fa-bg-info me-2"></i>
+											<h5 class="card-title mb-0">{{ alojamiento.nombre }}</h5>
+										</div>
+										<div class="d-flex gap-2 mb-2">
+											<span class="badge bg-secondary">
+												<i class="fas fa-tags me-1"></i>
+												{{ alojamiento.tipo|replace({'_': ' '})|title }}
+											</span>
+											{% if alojamiento.destino %}
+												<span class="badge bg-secondary">
+													<i class="fas fa-map-marker-alt me-1"></i>
+													{{ alojamiento.destino.nombre }}
+												</span>
+											{% endif %}
+										</div>
+									</div>
+									<a href="{{ path('viajes_alojamientos_detalle', {'id': viaje.id, 'alojamientoId': alojamiento.id}) }}" class="btn btn-sm btn-outline-secondary">
+										<i class="fas fa-eye me-1"></i>Ver
+									</a>
+								</div>
+
+								{% if alojamiento.direccion %}
+									<div class="d-flex align-items-start mb-3">
+										<i class="fas fa-map-pin text-muted me-2 mt-1"></i>
+										<p class="card-text text-muted mb-0 small">{{ alojamiento.direccion }}</p>
+									</div>
+								{% endif %}
+
+								<div class="row g-2 mb-3">
+									{% if alojamiento.fechaCheckin %}
+										<div class="col-12">
+											<div class="d-flex align-items-center text-muted small">
+												<i class="fas fa-sign-in-alt me-2"></i>
+												<span>Check-in:
+													{{ alojamiento.fechaCheckin|date('d/m/Y') }}</span>
+											</div>
+										</div>
+									{% endif %}
+									{% if alojamiento.fechaCheckout %}
+										<div class="col-12">
+											<div class="d-flex align-items-center text-muted small">
+												<i class="fas fa-sign-out-alt me-2"></i>
+												<span>Check-out:
+													{{ alojamiento.fechaCheckout|date('d/m/Y') }}</span>
+											</div>
+										</div>
+									{% endif %}
+									{% if alojamiento.fechaCheckin and alojamiento.fechaCheckout %}
+										<div class="col-12">
+											<div class="d-flex align-items-center text-muted small">
+												<i class="fas fa-moon me-2"></i>
+												<span>Noches:
+													{{ ((alojamiento.fechaCheckout|date('U') - alojamiento.fechaCheckin|date('U')) / 86400)|round }}</span>
+											</div>
+										</div>
+									{% endif %}
+								</div>
+
+							</div>
+						</div>
+					</div>
+				{% endfor %}
+			</div>
+		{% endif %}
+	</div>
+{% endblock %}

@@ -1,0 +1,159 @@
+{# Descripción: Página para que un usuario responda a una invitación a un viaje, mostrando detalles del viaje y opciones para aceptar o rechazar la invitación.
+CTAs:
+- Aceptar Invitación
+- Rechazar Invitación
+#}
+{% extends 'base_app.html.twig' %}
+
+{% block title %}Invitación al Viaje - TripSync{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-10 col-lg-8">
+            {# Header con icono #}
+            <div class="text-center mb-4">
+                <div class="d-flex align-items-center justify-content-center bg-primary bg-opacity-10 text-primary rounded-3 mx-auto mb-3" style="width: 80px; height: 80px;">
+                    <i class="fas fa-envelope-open fa-2x"></i>
+                </div>
+                <h1 class="h2 mb-2">Has sido invitado</h1>
+                <p class="text-muted">Te han invitado a unirte a un viaje</p>
+            </div>
+
+            {# Card principal #}
+            <div class="card border-0 shadow-lg mb-4">
+                <div class="card-body p-4 p-md-5">
+                    {# Título del viaje #}
+                    <div class="text-center mb-4 pb-4 border-bottom">
+                        <h2 class="h3 text-primary mb-3">
+                            <i class="fas fa-plane-departure me-2"></i>{{ viaje.titulo }}
+                        </h2>
+                        {% if viaje.descripcion %}
+                            <p class="text-muted mb-0">{{ viaje.descripcion }}</p>
+                        {% endif %}
+                    </div>
+
+                    {# Detalles del viaje #}
+                    <div class="row g-4 mb-4">
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-start">
+                                <div class="d-flex align-items-center justify-content-center bg-info bg-opacity-10 text-info rounded-3 me-3" style="width: 48px; height: 48px;">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                                <div>
+                                    <h6 class="text-muted mb-1 small">Organizador</h6>
+                                    <p class="mb-0 fw-bold">{{ invitacion.invitadoPor.nombre }}</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-start">
+                                <div class="d-flex align-items-center justify-content-center bg-success bg-opacity-10 text-success rounded-3 me-3" style="width: 48px; height: 48px;">
+                                    <i class="fas fa-calendar-alt"></i>
+                                </div>
+                                <div>
+                                    <h6 class="text-muted mb-1 small">Fechas del viaje</h6>
+                                    <p class="mb-0 fw-bold">
+                                        {% if viaje.fechaInicio and viaje.fechaFin %}
+                                            {{ viaje.fechaInicio|date('d/m/Y') }} - {{ viaje.fechaFin|date('d/m/Y') }}
+                                        {% else %}
+                                            <span class="text-muted">Por definir</span>
+                                        {% endif %}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        {% if viaje.presupuestoTotal %}
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-start">
+                                <div class="d-flex align-items-center justify-content-center bg-warning bg-opacity-10 text-warning rounded-3 me-3" style="width: 48px; height: 48px;">
+                                    <i class="fas fa-euro-sign"></i>
+                                </div>
+                                <div>
+                                    <h6 class="text-muted mb-1 small">Presupuesto estimado</h6>
+                                    <p class="mb-0 fw-bold">{{ viaje.presupuestoTotal|number_format(2, ',', '.') }}€</p>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-start">
+                                <div class="d-flex align-items-center justify-content-center bg-danger bg-opacity-10 text-danger rounded-3 me-3" style="width: 48px; height: 48px;">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                                <div>
+                                    <h6 class="text-muted mb-1 small">Estado del viaje</h6>
+                                    <p class="mb-0">
+                                        {% if viaje.estado == 'planificando' %}
+                                            <span class="badge bg-info">En planificación</span>
+                                        {% elseif viaje.estado == 'en_curso' %}
+                                            <span class="badge bg-success">En curso</span>
+                                        {% elseif viaje.estado == 'finalizado' %}
+                                            <span class="badge bg-secondary">Finalizado</span>
+                                        {% else %}
+                                            <span class="badge bg-light text-dark">{{ viaje.estado|title }}</span>
+                                        {% endif %}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {# Mensaje personal #}
+                    {% if invitacion.mensaje %}
+                        <div class="alert alert-primary border-primary d-flex align-items-start mb-4">
+                            <i class="fas fa-comment-dots fa-lg me-3 mt-1"></i>
+                            <div>
+                                <h6 class="alert-heading mb-2"><strong>Mensaje de {{ invitacion.invitadoPor.nombre }}</strong></h6>
+                                <p class="mb-0">{{ invitacion.mensaje }}</p>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    {# Formulario de respuesta #}
+                    <div class="text-center pt-3">
+                        <p class="mb-4 fw-bold fs-5">¿Te gustaría unirte a este viaje?</p>
+                        
+                        <form method="post">
+                            <input type="hidden" name="_token" value="{{ csrf_token('responder_invitacion_' ~ invitacion.id) }}">
+                            
+                            <div class="d-grid gap-3">
+                                <button type="submit" name="accion" value="aceptar" 
+                                        class="btn btn-success btn-lg">
+                                    <i class="fas fa-check-circle me-2"></i> Aceptar Invitación
+                                </button>
+                                <button type="submit" name="accion" value="rechazar" 
+                                        class="btn btn-outline-danger"
+                                        onclick="return confirm('¿Estás seguro de que quieres rechazar esta invitación?');">
+                                    <i class="fas fa-times-circle me-2"></i> Rechazar
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            {# Información adicional #}
+            <div class="card border-0 bg-light">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-start">
+                        <i class="fas fa-info-circle text-primary fa-lg me-3 mt-1"></i>
+                        <div class="small text-muted">
+                            <p class="mb-2"><strong>Información sobre la invitación:</strong></p>
+                            <ul class="mb-0 ps-3">
+                                <li>Esta invitación expira el <strong>{{ invitacion.expiraEn|date('d/m/Y') }}</strong></li>
+                                <li>Al aceptar, podrás ver todos los detalles del viaje</li>
+                                <li>Podrás participar en la planificación y colaborar con el grupo</li>
+                                <li>Tendrás acceso al álbum de fotos y la gestión de gastos compartidos</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

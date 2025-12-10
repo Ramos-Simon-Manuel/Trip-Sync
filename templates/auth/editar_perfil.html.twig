@@ -1,0 +1,88 @@
+{# Descripción: Página para que el usuario pueda editar su perfil, incluyendo nombre, nombre de usuario, avatar y biografía.
+CTAs:
+- Cancelar
+- Guardar cambios
+#}
+{% extends 'base_app.html.twig' %}
+
+{% block title %}
+	{{ title }}
+{% endblock %}
+
+{% block content %}
+	<section class="container py-4" aria-labelledby="editar-perfil-title">
+		<h1 id="editar-perfil-title" class="mb-4">Editar Perfil</h1>
+
+		<div class="row justify-content-center">
+			<div class="col-lg-8">
+				<article class="card">
+					<header class="card-header">
+						<h5 class="mb-0">Información Personal</h5>
+					</header>
+					{# Formulario de edición de perfil #}
+					<div class="card-body">
+						{{ form_start(form, {'attr': {'enctype': 'multipart/form-data'}}) }}
+
+						{# Sección de información personal #}
+						<div class="row">
+							<div class="col-md-6 mb-3">
+								{{ form_row(form.nombre) }}
+							</div>
+							<div class="col-md-6 mb-3">
+								{{ form_row(form.username) }}
+							</div>
+						</div>
+						{# Sección de avatar #}
+						<div class="mb-3">
+							<label class="form-label">Avatar actual</label>
+							<div class="d-flex align-items-center">
+								{% if app.user.imgAvatarUrl %}
+									<img id="avatarPreview" src="{{ app.user.imgAvatarUrl }}" alt="Avatar actual" class="rounded-circle me-3 object-fit-cover" width="80" height="80">
+								{% else %}
+									<div class="bg-secondary rounded-circle me-3 d-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+										<span class="text-white h4">{{ app.user.nombre|first|upper }}</span>
+									</div>
+								{% endif %}
+								<div>
+									<p class="mb-0 text-muted">Cambiar avatar:</p>
+									{{ form_widget(form.avatar_file, {'attr': {'class': 'form-control form-control-sm'}}) }}
+									<small class="text-muted">Máximo 5MB, formatos: JPG, PNG, GIF</small>
+								</div>
+							</div>
+							{{ form_errors(form.avatar_file) }}
+						</div>
+						{# Sección de biografía #}
+						<div class="mb-3">
+							{{ form_row(form.bio) }}
+							<small id="bioCount" class="text-muted">0/500 caracteres</small>
+						</div>
+
+						<hr>
+
+						{# Botones de acción #}
+						<div class="d-flex justify-content-between">
+							<a href="{{ path('auth_perfil') }}" class="btn btn-secondary">
+								Cancelar
+							</a>
+							{{ form_widget(form.guardar) }}
+						</div>
+
+						{{ form_end(form) }}
+					</div>
+					</article>
+				</div>
+			</div>
+		</section>
+{% endblock %}
+
+
+{% block scripts %}
+	{{ parent() }}
+	{# 
+	Script editar_perfil.js
+	- Controla y muestra en tiempo real la cantidad de caracteres escritos en la biografía, avisando si se supera el límite de 500.
+	- Valida el archivo seleccionado para el avatar, asegurando que sea una imagen y que no supere los 5MB.
+	- Actualiza la vista previa del avatar al seleccionar un nuevo archivo, mostrando la imagen antes de guardar los cambios.
+	#}
+	<script src="{{ asset('js/editar_perfil.js') }}" defer></script>
+{% endblock %}

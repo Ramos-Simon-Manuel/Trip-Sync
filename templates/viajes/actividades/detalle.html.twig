@@ -1,0 +1,223 @@
+{# Detalle de una actividad del viaje	
+CTAs:
+- Editar actividad
+- Eliminar actividad
+#}
+{% extends 'base_app.html.twig' %}
+
+{% block title %}
+	{{ title }}
+{% endblock %}
+
+{% block content %}
+	<section
+		class="container py-4" aria-labelledby="actividad-detalle-title">
+		{# Navegación unificada: breadcrumb + pestañas del viaje #}
+		{% include 'secciones/_navigation.html.twig' with {
+        viaje: viaje,
+        seccionActiva: 'actividades',
+        breadcrumbItems: [
+            { label: actividad.titulo, active: true }
+        ]
+    } %}
+
+		<div class="row mb-4">
+			<div class="col-md-8">
+				<p class="text-muted text-uppercase small mb-1">Actividad del viaje "{{ viaje.titulo }}"</p>
+				<h1 id="actividad-detalle-title" class="mb-2">
+					<i class="fa-solid fa-calendar-day text-primary me-2"></i>{{ actividad.titulo }}
+				</h1>
+				{% if actividad.tipo %}
+					<span class="badge bg-secondary me-2">{{ actividad.tipo|title }}</span>
+				{% endif %}
+				<span class="badge bg-secondary me-2">
+					<i class="fas fa-tasks me-1"></i>
+					{{ actividad.estado|title }}
+				</span>
+
+			</div>
+			<div class="col-md-4 text-end">
+				{% if esAdmin %}
+					<a href="{{ path('viajes_actividades_editar', {'id': viaje.id, 'actividadId': actividad.id}) }}" class="btn btn-primary">
+						Editar
+					</a>
+					<form method="post" action="{{ path('viajes_actividades_eliminar', {'id': viaje.id, 'actividadId': actividad.id}) }}" class="d-inline" onsubmit="return confirm('¿Seguro que quieres eliminar esta actividad?');">
+						<input type="hidden" name="_token" value="{{ csrf_token('eliminar_actividad_' ~ actividad.id) }}">
+						<button type="submit" class="btn btn-outline-danger">
+							Eliminar
+						</button>
+					</form>
+				{% endif %}
+			</div>
+		</div>
+
+		<div class="row">
+			<div class="col-lg-8">
+				<div class="card mb-4">
+					<div class="card-header">
+						<h5 class="mb-0">Información de la actividad</h5>
+					</div>
+					<div class="card-body">
+						{% if actividad.descripcion %}
+							<p class="card-text">{{ actividad.descripcion }}</p>
+						{% else %}
+							<p class="card-text text-muted">Sin descripción disponible.</p>
+						{% endif %}
+
+						<div class="row mt-4">
+							{% if actividad.inicioEn %}
+								<div class="col-md-6 mb-3">
+									<div class="d-flex">
+										<i class="fas fa-play-circle text-success me-2"></i>
+										<div>
+											<small class="text-muted d-block">Fecha y hora de inicio</small>
+											<strong>{{ actividad.inicioEn|date('d/m/Y H:i') }}</strong>
+										</div>
+									</div>
+								</div>
+							{% endif %}
+
+							{% if actividad.finEn %}
+								<div class="col-md-6 mb-3">
+									<div class="d-flex">
+										<i class="fas fa-stop-circle text-danger me-2"></i>
+										<div>
+											<small class="text-muted d-block">Fecha y hora de fin</small>
+											<strong>{{ actividad.finEn|date('d/m/Y H:i') }}</strong>
+										</div>
+									</div>
+								</div>
+							{% endif %}
+
+							{% if actividad.destino %}
+								<div class="col-md-6 mb-3">
+									<div class="d-flex">
+										<i class="fas fa-map-marker-alt text-info me-2"></i>
+										<div>
+											<small class="text-muted d-block">Destino</small>
+											<strong>{{ actividad.destino.nombre }}</strong>
+										</div>
+									</div>
+								</div>
+							{% endif %}
+
+							{% if actividad.ubicacion %}
+								<div class="col-md-6 mb-3">
+									<div class="d-flex">
+										<i class="fas fa-globe text-secondary me-2"></i>
+										<div>
+											<small class="text-muted d-block">Ubicación específica</small>
+											<strong>{{ actividad.ubicacion }}</strong>
+										</div>
+									</div>
+								</div>
+							{% endif %}
+
+							{% if actividad.precioEstimado %}
+								<div class="col-md-6 mb-3">
+									<div class="d-flex">
+										<i class="fas fa-euro-sign text-warning me-2"></i>
+										<div>
+											<small class="text-muted d-block">Precio estimado por persona</small>
+											<strong>{{ actividad.precioEstimado|number_format(2, ',', '.') }}€</strong>
+										</div>
+									</div>
+								</div>
+							{% endif %}
+
+							{% if actividad.costeReal %}
+								<div class="col-md-6 mb-3">
+									<div class="d-flex">
+										<i class="fas fa-euro-sign text-success me-2"></i>
+										<div>
+											<small class="text-muted d-block">Coste real</small>
+											<strong>{{ actividad.costeReal|number_format(2, ',', '.') }}€</strong>
+										</div>
+									</div>
+								</div>
+							{% endif %}
+
+							{% if actividad.valoracionPromedio and actividad.valoracionPromedio > 0 %}
+								<div class="col-md-6 mb-3">
+									<div class="d-flex">
+										<i class="fas fa-star text-warning me-2"></i>
+										<div>
+											<small class="text-muted d-block">Valoración</small>
+											<strong>
+												{% for i in 1..5 %}
+													<i class="fas fa-star {{ i <= actividad.valoracionPromedio ? 'text-warning' : 'text-muted' }}"></i>
+												{% endfor %}
+												<span class="ms-1">({{ actividad.valoracionPromedio }}/5)</span>
+											</strong>
+										</div>
+									</div>
+								</div>
+							{% endif %}
+
+							{% if actividad.creadoPor %}
+								<div class="col-md-6 mb-3">
+									<div class="d-flex">
+										<i class="fas fa-user text-primary me-2"></i>
+										<div>
+											<small class="text-muted d-block">Creado por</small>
+											<strong>{{ actividad.creadoPor.nombre }}</strong>
+										</div>
+									</div>
+								</div>
+							{% endif %}
+						</div>
+
+						{% if actividad.inicioEn and actividad.finEn %}
+							<div class="mt-3 p-3">
+								<div class="d-flex">
+									<i class="fas fa-clock text-warning me-2"></i>
+									<div>
+										<small class="text-muted d-block">Duración total</small>
+										<strong>{{ ((actividad.finEn|date('U') - actividad.inicioEn|date('U')) / 3600)|round(1) }}
+											hora(s)</strong>
+									</div>
+								</div>
+							</div>
+						{% endif %}
+
+						{% if actividad.creadoEn %}
+							<div class="mt-3 pt-3 border-top">
+								<div class="d-flex text-muted small">
+									<i class="fas fa-calendar-plus me-2"></i>
+									<span>Creado el
+										{{ actividad.creadoEn|date('d/m/Y H:i') }}</span>
+									{% if actividad.actualizadoEn and actividad.actualizadoEn != actividad.creadoEn %}
+										<span class="ms-3">
+											<i class="fas fa-edit me-1"></i>Actualizado:
+											{{ actividad.actualizadoEn|date('d/m/Y H:i') }}
+										</span>
+									{% endif %}
+								</div>
+							</div>
+						{% endif %}
+					</div>
+				</div>
+			</div>
+
+			<div class="col-lg-4">
+				<div class="card">
+					<div class="card-header">
+						<h6 class="mb-0">Acciones</h6>
+					</div>
+					<div class="card-body">
+						<div class="d-grid gap-2">
+							<a href="{{ path('viajes_actividades_listado', {'id': viaje.id}) }}" class="btn btn-outline-secondary btn-sm">
+								<i class="fas fa-arrow-left me-1"></i>Volver a actividades
+							</a>
+							{% if actividad.destino %}
+								<a href="{{ path('viajes_destinos_detalle', {'id': viaje.id, 'destinoId': actividad.destino.id}) }}" class="btn btn-outline-info btn-sm">
+									<i class="fas fa-map-marker-alt me-1"></i>Ver destino
+								</a>
+							{% endif %}
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+{% endblock %}

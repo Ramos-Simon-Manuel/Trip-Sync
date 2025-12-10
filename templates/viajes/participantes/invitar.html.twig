@@ -1,0 +1,91 @@
+{# Invitar a un participante al viaje	
+CTAs:
+- Enviar invitación
+- Cancelar
+#}
+{% extends 'base_app.html.twig' %}
+
+{% block title %}
+	{{ title }}
+{% endblock %}
+
+{% block content %}
+	<section class="container py-4">
+		{% include 'secciones/_navigation.html.twig' with {
+        items: [
+            { label: 'Panel principal', path: 'dashboard_panel_principal' },
+            { label: 'Mis viajes', path: 'viajes_listado' },
+            { label: viaje.titulo, path: 'viajes_resumen', params: {id: viaje.id} },
+            { label: 'Participantes', path: 'colaboracion_participantes_listado', params: {id: viaje.id} },
+            { label: 'Invitar participante', active: true }
+        ]
+    } %}
+
+		<div class="row justify-content-center">
+			<div class="col-md-8">
+				<div class="card">
+					<div class="card-header">
+						<h5 class="mb-0">Invitar Participante al Viaje</h5>
+					</div>
+					<div class="card-body">
+						<p class="text-muted mb-4">
+							Invita a alguien a unirse a tu viaje
+							<strong>{{ viaje.titulo }}</strong>. 
+								                        Se enviará un enlace de invitación al email proporcionado.
+						</p>
+
+						{{ form_start(form) }}
+						<div class="mb-3">
+							{{ form_label(form.emailInvitado, null, {'class': 'form-label'}) }}
+							{{ form_widget(form.emailInvitado) }}
+							{{ form_errors(form.emailInvitado) }}
+							<div class="form-text">
+								Si el usuario ya está registrado en TripSync, se le notificará automáticamente.
+							</div>
+						</div>
+
+						<div class="mb-4">
+							{{ form_label(form.mensaje, null, {'class': 'form-label'}) }}
+							{{ form_widget(form.mensaje) }}
+							{{ form_errors(form.mensaje) }}
+							<div class="form-text">
+								Este mensaje se incluirá en la invitación junto con los detalles del viaje.
+							</div>
+						</div>
+
+						<div class="d-flex justify-content-between">
+							<a href="{{ path('colaboracion_participantes_listado', {'id': viaje.id}) }}" class="btn btn-secondary">
+								Cancelar
+							</a>
+							{{ form_widget(form.submit) }}
+						</div>
+						{{ form_end(form) }}
+					</div>
+				</div>
+
+				<!-- Información adicional -->
+				<div class="card mt-4">
+					<div class="card-header">
+						<h6 class="mb-0">Información sobre las invitaciones</h6>
+					</div>
+					<div class="card-body">
+						<ul class="list-unstyled mb-0">
+							<li class="mb-2">
+								<i class="bi bi-check-circle text-success me-2"></i>
+								Las invitaciones son válidas por 30 días desde su creación.
+							</li>
+							<li class="mb-2">
+								<i class="bi bi-check-circle text-success me-2"></i>
+								Los nuevos participantes pueden ver y participar en el viaje inmediatamente.
+							</li>
+							<li>
+								<i class="bi bi-info-circle text-info me-2"></i>
+								Solo los administradores del viaje pueden invitar nuevos participantes.
+							</li>
+						</ul>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+{% endblock %}

@@ -1,0 +1,246 @@
+{# Descripción: Página para consultar el presupuesto estimado de un viaje, mostrando un resumen de participantes, actividades y alojamientos, y el coste estimado por persona.
+CTAs:
+- Actualizar presupuesto
+- Ver detalles de actividades
+- Ver detalles de alojamientos
+- Descargar informe de presupuesto
+#}
+{% extends 'base_app.html.twig' %}
+
+{% block title %}Presupuesto -
+	{{ viaje.titulo }}
+	- TripSync
+{% endblock %}
+
+{% block content %}
+	<div
+		class="container py-4">
+		{# Navegación unificada: breadcrumb + pestañas de finanzas #}
+		{% include 'secciones/_navigation.html.twig' with {
+		viaje: viaje,
+		seccionActiva: 'finanzas-presupuesto'
+	} %}
+
+		{# Header #}
+		<div class="card border-0 shadow-sm mb-4">
+			<div class="card-body">
+				<div class="d-flex align-items-center mb-3">
+					<div class="icon-circle bg-success bg-opacity-10 text-success me-3">
+						<i class="fas fa-chart-pie fa-lg"></i>
+					</div>
+					<div>
+						<h2 class="mb-0">Presupuesto Estimado</h2>
+						<p class="text-muted mb-0 small">Solo consulta - Los precios son por persona</p>
+					</div>
+				</div>
+
+				<div class="alert alert-info border-info d-flex align-items-start mb-0">
+					<i class="fas fa-info-circle fa-lg me-3 mt-1"></i>
+					<div>
+						<h6 class="alert-heading mb-2">
+							<strong>Presupuesto Consultivo</strong>
+						</h6>
+						<p class="mb-0 small">
+							Este presupuesto se calcula automáticamente sumando los precios estimados de
+							<strong>actividades y alojamientos</strong>
+							(por persona) multiplicados por el
+							<strong>número de participantes</strong>. Es solo orientativo para planificar el viaje.
+						</p>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<div
+			class="row g-4">
+			{# Card: Resumen general #}
+			<div class="col-12 col-lg-4">
+				<div class="card border-0 shadow-sm h-100">
+					<div class="card-header bg-white border-0 pt-4">
+						<h5 class="mb-0">
+							<i class="fas fa-users text-primary"></i>
+							Información General
+						</h5>
+					</div>
+					<div class="card-body">
+						<div class="mb-4">
+							<div class="d-flex justify-content-between align-items-center p-3 bg-light rounded">
+								<div>
+									<small class="text-muted d-block mb-1">Participantes</small>
+									<h4 class="mb-0 text-primary">{{ numParticipantes }}</h4>
+									<small class="text-muted">personas</small>
+								</div>
+								<i class="fas fa-users fa-2x text-primary opacity-25"></i>
+							</div>
+						</div>
+
+						<div class="mb-4">
+							<div class="d-flex justify-content-between align-items-center p-3 bg-light rounded">
+								<div>
+									<small class="text-muted d-block mb-1">Actividades</small>
+									<h4 class="mb-0 text-info">{{ numActividades }}</h4>
+									<small class="text-muted">planificadas</small>
+								</div>
+								<i class="fas fa-map-marked-alt fa-2x text-info opacity-25"></i>
+							</div>
+						</div>
+
+						<div>
+							<div class="d-flex justify-content-between align-items-center p-3 bg-light rounded">
+								<div>
+									<small class="text-muted d-block mb-1">Alojamientos</small>
+									<h4 class="mb-0 text-warning">{{ numAlojamientos }}</h4>
+									<small class="text-muted">reservados</small>
+								</div>
+								<i class="fas fa-hotel fa-2x text-warning opacity-25"></i>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			{# Card: Cálculo por persona #}
+			<div class="col-12 col-lg-4">
+				<div class="card border-0 shadow-sm h-100">
+					<div class="card-header bg-white border-0 pt-4">
+						<h5 class="mb-0">
+							<i class="fas fa-user text-success"></i>
+							Coste por Persona
+						</h5>
+					</div>
+					<div class="card-body">
+						<div class="mb-3">
+							<div class="d-flex justify-content-between align-items-center p-3 bg-light rounded">
+								<div class="flex-grow-1">
+									<small class="text-muted d-block mb-1">Actividades</small>
+									<h5 class="mb-0 text-info">{{ presupuestoActividadesPorPersona|number_format(2, ',', '.') }}€</h5>
+								</div>
+								<i class="fas fa-calendar-day text-info opacity-25"></i>
+							</div>
+						</div>
+
+						<div class="mb-3">
+							<div class="d-flex justify-content-between align-items-center p-3 bg-light rounded">
+								<div class="flex-grow-1">
+									<small class="text-muted d-block mb-1">Alojamientos</small>
+									<h5 class="mb-0 text-warning">{{ presupuestoAlojamientosPorPersona|number_format(2, ',', '.') }}€</h5>
+								</div>
+								<i class="fas fa-bed text-warning opacity-25"></i>
+							</div>
+						</div>
+
+						<div class="mb-0">
+							<div class="d-flex justify-content-between align-items-center p-4 bg-success bg-opacity-10 rounded">
+								<div class="flex-grow-1">
+									<small class="text-success d-block mb-1 fw-bold">Total por Persona</small>
+									<h3 class="mb-0 text-success">{{ presupuestoPorPersona|number_format(2, ',', '.') }}€</h3>
+								</div>
+								<i class="fas fa-user-check fa-2x text-success opacity-25"></i>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			{# Card: Presupuesto total del viaje #}
+			<div class="col-12 col-lg-4">
+				<div class="card border-0 shadow-sm h-100 border-2 border-primary">
+					<div class="card-header bg-primary text-white border-0 pt-4">
+						<h5 class="mb-0">
+							<i class="fas fa-calculator"></i>
+							Presupuesto Inicial del Viaje
+						</h5>
+					</div>
+					<div class="card-body text-center d-flex flex-column justify-content-center">
+						<div class="mb-3">
+							<i class="fas fa-coins fa-3x text-primary opacity-25 mb-3"></i>
+							<p class="text-muted small mb-2">
+								{{ presupuestoPorPersona|number_format(2, ',', '.') }}€ ×
+								{{ numParticipantes }}
+								personas
+							</p>
+							<h1 class="display-4 text-primary mb-0">
+								{{ presupuestoTotal|number_format(2, ',', '.') }}€
+							</h1>
+						</div>
+
+						<div class="alert alert-light border mb-0">
+							<small class="text-muted">
+								<i class="fas fa-info-circle me-1"></i>
+								Este es el coste estimado total del viaje sumando actividades y alojamientos para todos los participantes.
+							</small>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		{# Desglose detallado #}
+		<div class="row mt-4">
+			<div class="col-12">
+				<div class="card border-0 shadow-sm">
+					<div class="card-header bg-white border-0 pt-4">
+						<h5 class="mb-0">
+							<i class="fas fa-list-ul text-primary"></i>
+							Cálculo del Presupuesto
+						</h5>
+					</div>
+					<div class="card-body">
+						<div class="table-responsive">
+							<table class="table table-hover">
+								<thead class="table-light">
+									<tr>
+										<th>Concepto</th>
+										<th class="text-end">Precio por Persona</th>
+										<th class="text-center">× Participantes</th>
+										<th class="text-end">Total</th>
+									</tr>
+								</thead>
+								<tbody>
+									<tr>
+										<td>
+											<i class="fas fa-calendar-day text-info me-2"></i>
+											<strong>Actividades</strong>
+											<br>
+											<small class="text-muted">{{ numActividades }}
+												actividades planificadas</small>
+										</td>
+										<td class="text-end">{{ presupuestoActividadesPorPersona|number_format(2, ',', '.') }}€</td>
+										<td class="text-center">×
+											{{ numParticipantes }}</td>
+										<td class="text-end">
+											<strong>{{ (presupuestoActividadesPorPersona * numParticipantes)|number_format(2, ',', '.') }}€</strong>
+										</td>
+									</tr>
+									<tr>
+										<td>
+											<i class="fas fa-bed text-warning me-2"></i>
+											<strong>Alojamientos</strong>
+											<br>
+											<small class="text-muted">{{ numAlojamientos }}
+												alojamientos reservados</small>
+										</td>
+										<td class="text-end">{{ presupuestoAlojamientosPorPersona|number_format(2, ',', '.') }}€</td>
+										<td class="text-center">×
+											{{ numParticipantes }}</td>
+										<td class="text-end">
+											<strong>{{ (presupuestoAlojamientosPorPersona * numParticipantes)|number_format(2, ',', '.') }}€</strong>
+										</td>
+									</tr>
+									<tr class="table-primary fw-bold">
+										<td colspan="3" class="text-end">
+											<strong>TOTAL PRESUPUESTO ESTIMADO</strong>
+										</td>
+										<td class="text-end">
+											<h5 class="mb-0 text-primary">{{ presupuestoTotal|number_format(2, ',', '.') }}€</h5>
+										</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+{% endblock %}

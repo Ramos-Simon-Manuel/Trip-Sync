@@ -1,0 +1,96 @@
+{# Descripción: Barra de navegación principal con enlaces a secciones clave y menú de usuario.
+CTAs:
+- Panel Principal
+- Mis Viajes
+- Notificaciones
+- Mi Perfil
+- Cerrar sesión
+#}
+<nav class="navbar navbar-expand-lg navbar-dark" role="navigation" aria-label="Main navigation">
+	<div class="container">
+		<a class="navbar-brand" href="{{ path('home') }}">
+			<img src="{{ asset('img/TripSync-Logo.png') }}" alt="TripSync" height="40">
+		</a>
+
+		<button class="navbar-toggler border-dark" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar">
+			<span class="navbar-toggler-icon"></span>
+		</button>
+
+		<div
+			class="collapse navbar-collapse" id="mainNavbar">
+
+			{# Segun la ruta de la pagina muestra unos botones u otros #}
+			{% if app.user and app.request.get('_route') not in ['home', 'auth_login_registro'] %}
+				<ul class="navbar-nav mx-auto">
+					<li class="nav-item">
+						<a class="nav-link text-dark" href="{{ path('dashboard_panel_principal') }}">
+						<i class="fa-solid fa-house"></i>
+						Panel Principal</a>
+					</li>
+					<li class="nav-item">
+						<a class="nav-link text-dark" href="{{ path('viajes_listado') }}">
+						<i class="fa-solid fa-suitcase"></i>
+						Mis Viajes</a>
+					</li>
+					<li class="nav-item">
+						<a class="nav-link text-dark position-relative" href="{{ path('usuario_notificaciones') }}">
+							<i class="fas fa-bell"></i>
+							Notificaciones
+							{% if app.user %}
+								{% set notif_no_leidas = app.user.notificaciones|filter(n => n.leidoEn is null)|length %}
+								{% if notif_no_leidas > 0 %}
+									<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger small">
+										{{ notif_no_leidas }}
+									</span>
+								{% endif %}
+							{% endif %}
+						</a>
+					</li>
+				</ul>
+			{% endif %}
+
+			<div class="d-flex ms-auto align-items-center">
+				{% if title is defined and title == 'TripSync — Planifica viajes en grupo' %}
+					<a class="btn btn-outline-dark" href="/auth/login_registro">Entrar/Registrarse</a>
+				{% elseif title is defined and title == 'Iniciar sesión o Registrarse' %}
+					<a class="btn btn-outline-dark" href="/home">Volver</a>
+				{% else %}
+					{# Usuario logueado - Mostrar avatar y nombre #}
+					{% if app.user %}
+						<div class="dropdown">
+							<a
+								class="d-flex align-items-center text-decoration-none dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+								{# Avatar del usuario #}
+								{% if app.user.imgAvatarUrl %}
+									<img src="{{ asset(app.user.imgAvatarUrl) }}" alt="{{ app.user.nombre }}" class="rounded-circle me-2 object-fit-cover border border-2 border-white" width="35" height="35">
+								{% else %}
+									{# Mostrar inicial del nombre si no tiene foto #}
+									<div class="rounded-circle me-2 d-flex align-items-center justify-content-center bg-primary text-white fw-bold border border-2 border-white" style="width: 35px; height: 35px;">
+										{{ app.user.nombre|first|upper }}
+									</div>
+								{% endif %}
+								{# Nombre del usuario #}
+								<span class="text-dark fw-semibold">{{ app.user.nombre }}</span>
+							</a>
+							<ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+								<li>
+									<a class="dropdown-item" href="{{ path('auth_perfil') }}">
+										<i class="fas fa-user me-2"></i>Mi Perfil
+									</a>
+								</li>
+								<li><hr class="dropdown-divider"></li>
+								<li>
+									<a class="dropdown-item text-danger" href="/auth/logout">
+										<i class="fas fa-sign-out-alt me-2"></i>Cerrar sesión
+									</a>
+								</li>
+							</ul>
+						</div>
+					{% else %}
+						<a class="btn btn-outline-dark" href="/auth/logout">Volver</a>
+					{% endif %}
+				{% endif %}
+			</div>
+		</div>
+	</div>
+</nav>

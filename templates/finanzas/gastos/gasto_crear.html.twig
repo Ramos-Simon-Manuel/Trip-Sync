@@ -1,0 +1,182 @@
+{# Descripción: Página para crear un nuevo gasto en un viaje, con campos para descripción, importe, categoría, fecha, pagador y notas.
+CTAs:
+- Cancelar
+- Guardar gasto
+#}
+{% extends 'base_app.html.twig' %}
+
+{% block title %}Crear Gasto -
+	{{ viaje.titulo }}
+{% endblock %}
+
+
+{% block content %}
+	<div
+		class="container py-4">
+		{# Navegación unificada: breadcrumb + pestañas de finanzas #}
+		{% include 'secciones/_navigation.html.twig' with {
+        viaje: viaje,
+        seccionActiva: 'finanzas-gastos'
+    } %}
+
+		<div class="row justify-content-center">
+			<div class="col-lg-8">
+				<div class="card">
+					<div class="card-header">
+						<div class="d-flex align-items-center">
+							<div class="icon-circle bg-success bg-opacity-10 text-success me-3">
+								<i class="fas fa-plus-circle fa-lg"></i>
+							</div>
+							<div>
+								<h4 class="mb-0">Registrar Nuevo Gasto</h4>
+								<p class="text-muted mb-0 small">{{ viaje.titulo }}</p>
+							</div>
+						</div>
+					</div>
+					<div class="card-body">
+						{{ form_start(form, {
+                        'attr': {
+                            'novalidate': 'novalidate',
+                            'class': 'needs-validation'
+                        }
+                    }) }}
+
+						{{ form_errors(form) }}
+						
+						{# Ocultar el campo original del formulario #}
+						<div style="display: none;">
+							{{ form_widget(form.tipo_pago) }}
+						</div>
+
+						<div class="row g-3">
+							<div class="col-md-8">
+								{{ form_row(form.descripcion, {
+                                'attr': {'class': 'form-control'}
+                            }) }}
+							</div>
+							<div class="col-md-4">
+								{{ form_row(form.importe, {
+                                'attr': {'class': 'form-control'}
+                            }) }}
+							</div>
+						</div>
+
+						<div class="row g-3 mt-2">
+							<div class="col-md-4">
+								{{ form_row(form.categoria, {
+                                'attr': {'class': 'form-select'}
+                            }) }}
+							</div>
+							<div class="col-md-4">
+								{{ form_row(form.fecha, {
+                                'attr': {'class': 'form-control'}
+                            }) }}
+							</div>
+							<div class="col-md-4" id="pagador-container">
+								<div class="position-relative">
+									{{ form_row(form.pagador, {
+	                                'attr': {'class': 'form-select'}
+	                            }) }}
+	                            <div id="pagador-help" class="form-text text-muted small" style="display: none;">
+	                            	<i class="fas fa-info-circle me-1"></i>
+	                            	Selecciona quién pagó este gasto personal
+	                            </div>
+                            	</div>
+							</div>
+						</div>
+
+						<div class="row g-3 mt-2">
+							<div class="col-12">
+								{{ form_row(form.notas, {
+                                'attr': {'class': 'form-control', 'rows': 3}
+                            }) }}
+							</div>
+						</div>
+
+					<div class="row g-3 mt-3">
+						<div class="col-12">
+							<div class="card">
+								<div class="card-header bg-light">
+									<h6 class="mb-0">
+										<i class="fas fa-credit-card me-2"></i>Tipo de Pago
+									</h6>
+								</div>
+								<div class="card-body">
+									<div class="row g-3">
+										<!-- Opción Gasto Personal -->
+										<div class="col-lg-4 col-md-6 col-12">
+											<div class="tipo-pago-option" data-value="personal">
+												<input type="radio" class="form-check-input" name="gasto_form[tipo_pago]" id="tipo_pago_personal" value="personal">
+												<label for="tipo_pago_personal" class="form-check-label w-100">
+													<div class="icon-container mb-2">
+														<i class="fas fa-user-circle fa-2x text-primary"></i>
+													</div>
+													<div class="titulo">Gasto Personal</div>
+													<div class="descripcion">Pagado directamente por un participante específico</div>
+												</label>
+											</div>
+										</div>
+
+										<!-- Opción Gasto Compartido -->
+										<div class="col-lg-4 col-md-6 col-12">
+											<div class="tipo-pago-option" data-value="compartido">
+												<input type="radio" class="form-check-input" name="gasto_form[tipo_pago]" id="tipo_pago_compartido" value="compartido">
+												<label for="tipo_pago_compartido" class="form-check-label w-100">
+													<div class="icon-container mb-2">
+														<i class="fas fa-users fa-2x text-info"></i>
+													</div>
+													<div class="titulo">Gasto Compartido</div>
+													<div class="descripcion">Se divide equitativamente entre todos los participantes</div>
+												</label>
+											</div>
+										</div>
+
+										<!-- Opción Bote Común -->
+										<div class="col-lg-4 col-md-12 col-12">
+											<div class="tipo-pago-option" data-value="bote">
+												<input type="radio" class="form-check-input" name="gasto_form[tipo_pago]" id="tipo_pago_bote" value="bote">
+												<label for="tipo_pago_bote" class="form-check-label w-100">
+													<div class="icon-container mb-2">
+														<i class="fas fa-piggy-bank fa-2x text-warning"></i>
+													</div>
+													<div class="titulo">Pagado con Bote Común</div>
+													<div class="descripcion">Usando dinero del fondo común del viaje</div>
+												</label>
+											</div>
+										</div>
+									</div>
+									{{ form_errors(form.tipo_pago) }}
+								</div>
+							</div>
+						</div>
+					</div>						<div class="d-flex justify-content-between mt-4">
+					<div class="row g-3 mt-2">
+						<div class="col-md-12">
+							{{ form_row(form.relacion_id, { 'attr': {'class': 'form-select'} }) }}
+						</div>
+					</div>
+
+					<div class="d-flex justify-content-between mt-4">
+							<a href="{{ path('finanzas_cartera', {id: viaje.id}) }}" class="btn btn-outline-secondary">
+								<i class="fas fa-arrow-left me-2"></i>Cancelar
+							</a>
+							{{ form_widget(form.guardar, {
+							'attr': {'class': 'btn btn-success'}
+						}) }}
+						</div>
+
+						<div style="display:none">{{ form_widget(form._token) }}</div>
+						{{ form_end(form, {'render_rest': false}) }}
+					</div>
+				</div>
+			</div>
+
+			{# removed duplicate relation block (now rendered before submit) #}
+		</div>
+	</div>
+{% endblock %}
+
+{% block scripts %}
+	{{ parent() }}
+	<script src="{{ asset('js/gasto_tipo_pago.js') }}" defer></script>
+{% endblock %}

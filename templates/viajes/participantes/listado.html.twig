@@ -1,0 +1,250 @@
+{# Listado de participantes del viaje	
+CTAs:
+- Invitar participante (si es admin)
+- Cambiar rol (si es admin)
+- Expulsar participante (si es admin)
+- Abandonar viaje
+#}
+{% extends 'base_app.html.twig' %}
+
+{% block title %}
+	{{ title }}
+{% endblock %}
+
+{% block content %}
+	<div
+		class="container py-4">
+		{# Navegación unificada: breadcrumb + pestañas del viaje #}
+		{% include 'secciones/_navigation.html.twig' with {
+        viaje: viaje,
+        seccionActiva: 'participantes'
+    } %}
+
+		<section aria-labelledby="participantes-title">
+		{% set numParticipants = participantes|length %}
+		{% set numAdmins = 0 %}
+		{% for p_count in participantes %}
+			{% if p_count.esAdmin %}
+				{% set numAdmins = numAdmins + 1 %}
+			{% endif %}
+		{% endfor %}
+			<div class="d-flex justify-content-between align-items-center mb-4">
+				<div>
+					<h1 id="participantes-title" class="mb-2">Participantes del viaje</h1>
+					<p class="text-muted">{{ participantes|length }}
+						participante(s) confirmado(s)</p>
+				</div>
+
+				{# Leyenda: reglas sobre abandono por administradores (visible solo a admins) #}
+				{% if esAdmin %}
+				<div class="alert alert-info mt-2">
+					<strong>Leyenda importante:</strong>
+					<ul class="mb-0">
+						<li>Si eres administrador y existen otros participantes, no puedes abandonar hasta asignar a otro participante como administrador.</li>
+						<li>Si eres el único participante del viaje, al abandonar se eliminará el viaje y todos sus datos relacionados; esta acción no se puede deshacer.</li>
+					</ul>
+				</div>
+				{% endif %}
+				<div>
+					{% if esAdmin %}
+						<a href="{{ path('colaboracion_participantes_invitar', {'id': viaje.id}) }}" class="btn btn-primary">
+							<i class="fas fa-user-plus me-1"></i>Invitar Participante
+						</a>
+					{% endif %}
+				</div>
+			</div>
+
+			<!-- Participantes confirmados -->
+			<div class="card mb-4">
+				<div class="card-header">
+					<h5 class="mb-0">
+						<i class="fas fa-users text-success me-2"></i>Participantes Confirmados
+					</h5>
+				</div>
+				<div class="card-body">
+					{% if participantes is empty %}
+						<div class="text-center py-4">
+							<h6>No hay participantes confirmados</h6>
+							<p class="text-muted">Solo el creador del viaje está participando.</p>
+						</div>
+					{% else %}
+						<div class="row">
+							{% for participante in participantes %}
+								<div class="col-md-6 col-lg-4 mb-3">
+									<div class="card h-100">
+										<div class="card-body">
+											<div class="d-flex align-items-start">
+												<div class="flex-shrink-0 me-3">
+													{% if participante.usuario.imgAvatarUrl %}
+														<img src="{{ participante.usuario.imgAvatarUrl }}" alt="Avatar de {{ participante.usuario.nombre }}" class="rounded-circle" width="50" height="50">
+													{% else %}
+														<div class="bg-success rounded-circle d-flex align-items-center justify-content-center text-white fw-bold" style="width: 50px; height: 50px; font-size: 20px;">
+															{{ participante.usuario.nombre|first|upper }}
+														</div>
+													{% endif %}
+												</div>
+												<div class="flex-grow-1">
+													<h6 class="card-title mb-1">{{ participante.usuario.nombre }}</h6>
+													<p class="text-muted small mb-1">@{{ participante.usuario.username }}</p>
+													{% if participante.usuario.correo %}
+														<p class="text-muted small mb-2">
+															<i class="fas fa-envelope me-1"></i>
+															{{ participante.usuario.correo }}
+														</p>
+													{% endif %}
+
+													<div class="d-flex flex-wrap gap-1 mb-2">
+														{% if participante.usuario.id == viaje.creadoPor.id %}
+															<span class="badge bg-success">
+																<i class="fas fa-crown me-1"></i>Creador
+															</span>
+														{% endif %}
+														{% if participante.esAdmin %}
+															<span class="badge bg-primary">
+																<i class="fas fa-user-shield me-1"></i>Administrador
+															</span>
+														{% else %}
+															<span class="badge bg-secondary">
+																<i class="fas fa-user me-1"></i>Participante
+															</span>
+														{% endif %}
+													</div>
+
+													<div class="small text-muted">
+														<div class="mb-1">
+															<i class="fas fa-calendar-plus me-1"></i>Se unió:
+															{{ participante.unidoEn|date('d/m/Y') }}
+														</div>
+														<div>
+															<i class="fas fa-clock me-1"></i>
+															{{ participante.unidoEn|date('H:i') }}
+														</div>
+													</div>
+												</div>
+
+												{% if esAdmin and not participante.esAdmin %}
+													<div class="dropdown">
+														<button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+															Acciones
+														</button>
+														<ul class="dropdown-menu">
+															<li>
+																<a href="{{ path('colaboracion_participantes_cambiar_rol', {'id': viaje.id, 'participanteId': participante.id}) }}" class="dropdown-item">
+																	Hacer administrador
+																</a>
+															</li>
+															<li><hr class="dropdown-divider"></li>
+															<li>
+																<a href="{{ path('colaboracion_participantes_expulsar', {'id': viaje.id, 'participanteId': participante.id}) }}" class="dropdown-item text-danger">
+																	Expulsar del viaje
+																</a>
+															</li>
+														</ul>
+													</div>
+												{% endif %}
+
+												{# Botón Abandonar para el propio usuario: solo visible en su tarjeta #}
+												{% if app.user and participante.usuario.id == app.user.id %}
+													<div class="ms-2">
+														{% if numParticipants <= 1 %}
+															<a href="{{ path('colaboracion_participantes_abandonar', {'id': viaje.id}) }}" class="btn btn-sm btn-outline-danger">Abandonar</a>
+														{% else %}
+															{# Si es admin único y hay más participantes, deshabilitar #}
+															{% if participante.esAdmin and numAdmins <= 1 and numParticipants > 1 %}
+																<button class="btn btn-sm btn-outline-danger" disabled title="Eres el único admin. Nombra otro admin antes de abandonar">Abandonar</button>
+															{% else %}
+																<form method="post" action="{{ path('colaboracion_participantes_abandonar', {'id': viaje.id}) }}" class="d-inline">
+																	<input type="hidden" name="_token" value="{{ csrf_token('abandonar_' ~ viaje.id) }}">
+																	<button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('¿Seguro que quieres abandonar el viaje?')">Abandonar</button>
+																</form>
+															{% endif %}
+														{% endif %}
+													</div>
+												{% endif %}
+											</div>
+										</div>
+									</div>
+								</div>
+							{% endfor %}
+						</div>
+					{% endif %}
+				</div>
+			</div>
+
+			<!-- Invitaciones pendientes -->
+			{% if esAdmin and invitaciones_pendientes is not empty %}
+				<div class="card">
+					<div class="card-header">
+						<h5 class="mb-0">
+							<i class="fas fa-envelope text-warning me-2"></i>Invitaciones Pendientes
+						</h5>
+					</div>
+					<div class="card-body">
+						<div class="row">
+							{% for invitacion in invitaciones_pendientes %}
+								<div class="col-md-6 col-lg-4 mb-3">
+									<div class="card h-100 border-warning">
+										<div class="card-body">
+											<div class="d-flex align-items-start">
+												<div class="flex-shrink-0 me-3">
+													<div class="bg-warning rounded-circle d-flex align-items-center justify-content-center text-white fw-bold" style="width: 50px; height: 50px; font-size: 20px;">
+														<i class="fas fa-envelope"></i>
+													</div>
+												</div>
+												<div class="flex-grow-1">
+													<h6 class="card-title mb-1">{{ invitacion.emailInvitado }}</h6>
+													<p class="text-muted small mb-2">
+														<i class="fas fa-user me-1"></i>Invitado por
+														{{ invitacion.invitadoPor.nombre }}
+													</p>
+
+													<div class="d-flex flex-wrap gap-1 mb-2">
+														<span class="badge bg-warning text-dark">
+															<i class="fas fa-clock me-1"></i>
+															{{ invitacion.estado|title }}
+														</span>
+														{% if invitacion.estaExpirada %}
+															<span class="badge bg-danger">
+																<i class="fas fa-exclamation-triangle me-1"></i>Expirada
+															</span>
+														{% elseif invitacion.expiraEn and invitacion.expiraEn < (date('now')|date_modify('+3 days')) %}
+															<span class="badge bg-warning text-dark">
+																<i class="fas fa-exclamation-circle me-1"></i>Expira pronto
+															</span>
+														{% endif %}
+													</div>
+
+													<div class="small text-muted mb-2">
+														<div>
+															<i class="fas fa-calendar-plus me-1"></i>Enviada:
+															{{ invitacion.creadoEn|date('d/m/Y H:i') }}</div>
+														{% if invitacion.expiraEn %}
+															<div class="{% if invitacion.estaExpirada %}text-danger{% else %}text-muted{% endif %}">
+																<i class="fas fa-calendar-times me-1"></i>Expira:
+																{{ invitacion.expiraEn|date('d/m/Y H:i') }}
+															</div>
+														{% endif %}
+													</div>
+												</div>
+
+												<div>
+													<form method="post" action="{{ path('colaboracion_participantes_cancelar_invitacion', {'id': viaje.id, 'invitacionId': invitacion.id}) }}" onsubmit="return confirm('¿Seguro que quieres cancelar esta invitación?');" class="d-inline">
+														<input type="hidden" name="_token" value="{{ csrf_token('cancelar_invitacion_' ~ invitacion.id) }}">
+														<button type="submit" class="dropdown-item text-danger">
+															<i class="fas fa-times me-1"></i>Cancelar invitación
+														</button>
+													</form>
+												</div>
+
+											</div>
+										</div>
+									</div>
+								</div>
+							{% endfor %}
+						</div>
+					</div>
+				</div>
+			{% endif %}
+		</div>
+	</section>
+{% endblock %}

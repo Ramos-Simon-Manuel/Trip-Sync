@@ -1,0 +1,211 @@
+{# Detalle de un alojamiento del viaje	
+CTAs:
+- Editar alojamiento
+- Eliminar alojamiento
+#}	
+{% extends 'base_app.html.twig' %}
+
+{% block title %}
+	{{ title }}
+{% endblock %}
+
+{% block content %}
+	<section
+		class="container py-4" aria-labelledby="detalle-alojamiento-title">
+		{# Navegación unificada: breadcrumb + pestañas del viaje #}
+		{% include 'secciones/_navigation.html.twig' with {
+        viaje: viaje,
+        seccionActiva: 'alojamientos',
+        breadcrumbItems: [
+            { label: alojamiento.nombre, active: true }
+        ]
+    } %}
+
+		<div class="row mb-4">
+			<div class="col-md-8">
+				<p class="text-muted text-uppercase small mb-1">Alojamiento del viaje "{{ viaje.titulo }}"</p>
+				<h1 id="detalle-alojamiento-title" class="mb-2">
+					<i class="fas fa-building text-primary me-2"></i>{{ alojamiento.nombre }}
+				</h1>
+				{% if alojamiento.tipo %}
+					<span class="badge bg-secondary me-2">{{ alojamiento.tipo|title }}</span>
+				{% endif %}
+			</div>
+			<div class="col-md-4 text-end">
+				{% if esAdmin %}
+					<a href="{{ path('viajes_alojamientos_editar', {'id': viaje.id, 'alojamientoId': alojamiento.id}) }}" class="btn btn-primary">
+						Editar
+					</a>
+					<form method="post" action="{{ path('viajes_alojamientos_eliminar', {'id': viaje.id, 'alojamientoId': alojamiento.id}) }}" class="d-inline" onsubmit="return confirm('¿Seguro que quieres eliminar este alojamiento?');">
+						<input type="hidden" name="_token" value="{{ csrf_token('eliminar_alojamiento_' ~ alojamiento.id) }}">
+						<button type="submit" class="btn btn-outline-danger">
+							Eliminar
+						</button>
+					</form>
+				{% endif %}
+			</div>
+		</div>
+
+		<div class="row">
+			<div class="col-lg-8">
+				<div class="card">
+					<div class="card-header">
+						<h5 class="mb-0">Información del alojamiento</h5>
+					</div>
+				<div class="card-body">
+					<div class="row mt-4">
+							{% if alojamiento.destino %}
+								<div class="col-md-6 mb-3">
+									<div class="d-flex">
+										<i class="fas fa-map-marker-alt text-info me-2"></i>
+										<div>
+											<small class="text-muted d-block">Destino asociado</small>
+											<strong>{{ alojamiento.destino.nombre }}</strong>
+										</div>
+									</div>
+								</div>
+							{% endif %}
+
+							{% if alojamiento.direccion %}
+								<div class="col-md-6 mb-3">
+									<div class="d-flex">
+										<i class="fas fa-globe text-secondary me-2"></i>
+										<div>
+											<small class="text-muted d-block">Dirección</small>
+											<strong>{{ alojamiento.direccion }}</strong>
+										</div>
+									</div>
+								</div>
+							{% endif %}
+
+							{% if alojamiento.fechaCheckin %}
+								<div class="col-md-6 mb-3">
+									<div class="d-flex">
+										<i class="fas fa-sign-in-alt text-success me-2"></i>
+										<div>
+											<small class="text-muted d-block">Fecha de check-in</small>
+											<strong>{{ alojamiento.fechaCheckin|date('d/m/Y') }}</strong>
+										</div>
+									</div>
+								</div>
+							{% endif %}
+
+							{% if alojamiento.fechaCheckout %}
+								<div class="col-md-6 mb-3">
+									<div class="d-flex">
+										<i class="fas fa-sign-out-alt text-danger me-2"></i>
+										<div>
+											<small class="text-muted d-block">Fecha de check-out</small>
+											<strong>{{ alojamiento.fechaCheckout|date('d/m/Y') }}</strong>
+										</div>
+									</div>
+								</div>
+							{% endif %}
+
+							{% if alojamiento.precioEstimado %}
+								<div class="col-md-6 mb-3">
+									<div class="d-flex">
+										<i class="fas fa-euro-sign text-warning me-2"></i>
+										<div>
+											<small class="text-muted d-block">Precio estimado</small>
+											<strong>{{ alojamiento.precioEstimado|number_format(2, ',', '.') }}€</strong>
+										</div>
+									</div>
+								</div>
+							{% endif %}
+
+							{% if alojamiento.costeReal %}
+								<div class="col-md-6 mb-3">
+									<div class="d-flex">
+										<i class="fas fa-euro-sign text-success me-2"></i>
+										<div>
+											<small class="text-muted d-block">Coste real</small>
+											<strong>{{ alojamiento.costeReal|number_format(2, ',', '.') }}€</strong>
+										</div>
+									</div>
+								</div>
+							{% endif %}
+
+							{% if alojamiento.valoracionPromedio and alojamiento.valoracionPromedio > 0 %}
+								<div class="col-md-6 mb-3">
+									<div class="d-flex">
+										<i class="fas fa-star text-warning me-2"></i>
+										<div>
+											<small class="text-muted d-block">Valoración</small>
+											<strong>
+												{% for i in 1..5 %}
+													<i class="fas fa-star {{ i <= alojamiento.valoracionPromedio ? 'text-warning' : 'text-muted' }}"></i>
+												{% endfor %}
+												<span class="ms-1">({{ alojamiento.valoracionPromedio }}/5)</span>
+											</strong>
+										</div>
+									</div>
+								</div>
+							{% endif %}
+
+							{% if alojamiento.creadoPor %}
+								<div class="col-md-6 mb-3">
+									<div class="d-flex">
+										<i class="fas fa-user text-primary me-2"></i>
+										<div>
+											<small class="text-muted d-block">Creado por</small>
+											<strong>{{ alojamiento.creadoPor.nombre }}</strong>
+										</div>
+									</div>
+								</div>
+							{% endif %}
+						</div>
+
+						{% if alojamiento.fechaCheckin and alojamiento.fechaCheckout %}
+							<div class="mt-3 p-3">
+								<div class="d-flex">
+									<i class="fas fa-clock text-warning me-2"></i>
+									<div>
+										<small class="text-muted d-block">Duración total</small>
+										<strong>{{ ((alojamiento.fechaCheckout|date('U') - alojamiento.fechaCheckin|date('U')) / 86400)|round }} noche(s)</strong>
+									</div>
+								</div>
+							</div>
+						{% endif %}
+
+						{% if alojamiento.creadoEn %}
+							<div class="mt-3 pt-3 border-top">
+								<div class="d-flex text-muted small">
+									<i class="fas fa-calendar-plus me-2"></i>
+									<span>Creado el {{ alojamiento.creadoEn|date('d/m/Y H:i') }}</span>
+									{% if alojamiento.actualizadoEn and alojamiento.actualizadoEn != alojamiento.creadoEn %}
+										<span class="ms-3">
+											<i class="fas fa-edit me-1"></i>Actualizado: {{ alojamiento.actualizadoEn|date('d/m/Y H:i') }}
+										</span>
+									{% endif %}
+								</div>
+							</div>
+						{% endif %}
+
+
+					</div>
+				</div>
+			</div>
+
+			<div class="col-lg-4">
+				<div class="card">
+					<div class="card-header">
+						<h6 class="mb-0">Acciones</h6>
+					</div>
+					<div class="card-body">
+						<div class="d-grid gap-2">
+							<a href="{{ path('viajes_alojamientos_listado', {'id': viaje.id}) }}" class="btn btn-outline-secondary btn-sm">
+								<i class="fas fa-arrow-left me-1"></i>Volver a alojamientos
+							</a>
+							{% if alojamiento.destino %}
+								<a href="{{ path('viajes_destinos_detalle', {'id': viaje.id, 'destinoId': alojamiento.destino.id}) }}" class="btn btn-outline-info btn-sm">
+									<i class="fas fa-map-marker-alt me-1"></i>Ver destino
+								</a>
+							{% endif %}
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+{% endblock %}

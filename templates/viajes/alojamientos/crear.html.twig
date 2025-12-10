@@ -1,0 +1,88 @@
+{# Crear un nuevo alojamiento para el viaje	
+CTAs:
+- Guardar alojamiento
+- Cancelar
+#}
+{% extends 'base_app.html.twig' %}
+
+{% block title %}
+	{{ title }}
+{% endblock %}
+
+{% block content %}
+	<section
+		class="container py-4" aria-labelledby="crear-alojamiento-title">
+		{# Navegación unificada: breadcrumb + pestañas del viaje #}
+		{% include 'secciones/_navigation.html.twig' with {
+        viaje: viaje,
+        seccionActiva: 'alojamientos',
+        breadcrumbItems: [
+            { label: 'Nuevo alojamiento', active: true }
+        ]
+    } %}
+
+		<h1 id="crear-alojamiento-title" class="mb-4">Nuevo alojamiento</h1>
+		<p class="text-muted">Añadir un alojamiento al viaje "{{ viaje.titulo }}"</p>
+
+		<div class="row justify-content-center">
+			<div class="col-lg-8">
+				<div class="card">
+					<div class="card-header">
+						<h5 class="mb-0">Información del alojamiento</h5>
+					</div>
+					<div class="card-body">
+						{{ form_start(form) }}
+
+						<div class="row">
+							<div class="col-md-8 mb-3">
+								{{ form_row(form.nombre) }}
+							</div>
+							<div class="col-md-4 mb-3">
+								{{ form_row(form.tipo) }}
+							</div>
+						</div>
+
+						<div class="mb-3">
+							{{ form_row(form.direccion) }}
+						</div>
+
+						{% if form.destino is defined %}
+							<div class="mb-3">
+								{{ form_row(form.destino) }}
+							</div>
+						{% endif %}
+
+						<div class="row">
+							<div class="col-md-6 mb-3">
+								{{ form_row(form.fecha_checkin) }}
+							</div>
+							<div class="col-md-6 mb-3">
+								{{ form_row(form.fecha_checkout) }}
+							</div>
+						</div>
+
+						<div class="row">
+							<div class="col-md-6 mb-3">
+								{{ form_row(form.precio_estimado) }}
+							</div>
+							<div class="col-md-6 mb-3">
+								{{ form_row(form.valoracion_promedio) }}
+							</div>
+						</div>
+
+						<hr>
+
+						<div class="d-flex justify-content-between">
+							<a href="{{ path('viajes_alojamientos_listado', {'id': viaje.id}) }}" class="btn btn-secondary">
+								Cancelar
+							</a>
+							{{ form_widget(form.guardar) }}
+						</div>
+
+						{{ form_end(form) }}
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+{% endblock %}

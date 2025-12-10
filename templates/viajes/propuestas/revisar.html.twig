@@ -1,0 +1,103 @@
+{# Revisar una propuesta del viaje	
+CTAs:
+- Aprobar propuesta (si es admin)
+- Rechazar propuesta (si es admin)
+- Iniciar votación (si es admin)
+- Ver resultados de votación
+#}
+{% extends 'base_app.html.twig' %}
+{% block title %}Revisar propuesta
+{% endblock %}
+{% block content %}
+	<div class="container mt-4">
+		<h2>Revisión de propuesta</h2>
+		<div class="card mb-3">
+			<div class="card-header">
+				<strong>{{ propuesta.getTitulo() }}</strong>
+			</div>
+			<div class="card-body">
+				<p>
+					<strong>Tipo:</strong>
+					{{ propuesta.tipo|capitalize }}</p>
+				<p>
+					<strong>Descripción:</strong>
+					{{ propuesta.datos.descripcion ?? 'Sin descripción' }}</p>
+				<p>
+					<strong>Estado:</strong>
+					{{ propuesta.estado|capitalize }}</p>
+				<p>
+					<strong>Creado por:</strong>
+					{{ propuesta.creadoPor.username }}</p>
+				<p>
+					<strong>Fecha de creación:</strong>
+					{{ propuesta.creadoEn|date('d/m/Y H:i') }}</p>
+				{% if propuesta.decisionAdmin %}
+					<p>
+						<strong>Decisión admin:</strong>
+						{{ propuesta.decisionAdmin|capitalize }}</p>
+				{% endif %}
+
+				{# Mostrar datos específicos según el tipo de propuesta #}
+				{% if propuesta.tipo == 'anadir_alojamiento' %}
+					<hr>
+					<h5>Detalles del alojamiento</h5>
+					<p><strong>Nombre:</strong> {{ propuesta.datos.nombre ?? 'No especificado' }}</p>
+					<p><strong>Tipo:</strong> {{ propuesta.datos.tipo ?? 'No especificado' }}</p>
+					<p><strong>Fecha de check-in:</strong> {{ propuesta.datos.fecha_checkin ? propuesta.datos.fecha_checkin|date('d/m/Y') : 'No especificada' }}</p>
+					<p><strong>Fecha de check-out:</strong> {{ propuesta.datos.fecha_checkout ? propuesta.datos.fecha_checkout|date('d/m/Y') : 'No especificada' }}</p>
+					{% if propuesta.datos.precio_estimado %}
+						<p><strong>Precio estimado:</strong> {{ propuesta.datos.precio_estimado }}€</p>
+					{% endif %}
+					{% if propuesta.datos.direccion %}
+						<p><strong>Dirección:</strong> {{ propuesta.datos.direccion }}</p>
+					{% endif %}
+				{% elseif propuesta.tipo == 'anadir_actividad' %}
+					<hr>
+					<h5>Detalles de la actividad</h5>
+					<p><strong>Título:</strong> {{ propuesta.datos.actividad_titulo ?? 'No especificado' }}</p>
+					<p><strong>Tipo:</strong> {{ propuesta.datos.tipo ?? 'No especificado' }}</p>
+					<p><strong>Fecha de inicio:</strong> {{ propuesta.datos.inicio_en ? propuesta.datos.inicio_en|date('d/m/Y H:i') : 'No especificada' }}</p>
+					<p><strong>Fecha de fin:</strong> {{ propuesta.datos.fin_en ? propuesta.datos.fin_en|date('d/m/Y H:i') : 'No especificada' }}</p>
+					{% if propuesta.datos.precio_estimado %}
+						<p><strong>Precio estimado:</strong> {{ propuesta.datos.precio_estimado }}€</p>
+					{% endif %}
+					{% if propuesta.datos.ubicacion %}
+						<p><strong>Ubicación:</strong> {{ propuesta.datos.ubicacion }}</p>
+					{% endif %}
+				{% elseif propuesta.tipo == 'anadir_destino' %}
+					<hr>
+					<h5>Detalles del destino</h5>
+					<p><strong>Nombre:</strong> {{ propuesta.datos.nombre ?? 'No especificado' }}</p>
+					<p><strong>Fecha de llegada:</strong> {{ propuesta.datos.fecha_llegada ? propuesta.datos.fecha_llegada|date('d/m/Y') : 'No especificada' }}</p>
+					<p><strong>Fecha de salida:</strong> {{ propuesta.datos.fecha_salida ? propuesta.datos.fecha_salida|date('d/m/Y') : 'No especificada' }}</p>
+					{% if propuesta.datos.ubicacion %}
+						<p><strong>Ubicación:</strong> {{ propuesta.datos.ubicacion }}</p>
+					{% endif %}
+				{% elseif propuesta.tipo == 'cambio_rol' %}
+					<hr>
+					<h5>Detalles del cambio de rol</h5>
+					<p><strong>Participante:</strong> {{ propuesta.datos.participante_nombre ?? 'No especificado' }}</p>
+					<p><strong>Rol actual:</strong> {{ propuesta.datos.rol_actual ?? 'No especificado' }}</p>
+					<p><strong>Rol propuesto:</strong> {{ propuesta.datos.rol_propuesto ?? 'No especificado' }}</p>
+					<p><strong>Justificación:</strong> {{ propuesta.datos.justificacion ?? 'No especificada' }}</p>
+				{% elseif propuesta.tipo == 'expulsion' %}
+					<hr>
+					<h5>Detalles de la expulsión</h5>
+					<p><strong>Participante:</strong> {{ propuesta.datos.participante_nombre ?? 'No especificado' }}</p>
+					<p><strong>Motivo:</strong> {{ propuesta.datos.motivo ?? 'No especificado' }}</p>
+				{% endif %}
+			</div>
+		</div>
+		{% if propuesta.estado == 'pendiente' %}
+			<form method="post">
+				<input type="hidden" name="_token" value="{{ csrf_token('revisar_propuesta_' ~ propuesta.id) }}">
+				<button type="submit" name="accion" value="aprobar" class="btn btn-success">Aprobar</button>
+				<button type="submit" name="accion" value="rechazar" class="btn btn-danger">Rechazar</button>
+				<button type="submit" name="accion" value="solicitar_cambios" class="btn btn-warning">Solicitar cambios</button>
+			</form>
+		{% else %}
+			<div class="alert alert-info">Esta propuesta ya ha sido resuelta.</div>
+		{% endif %}
+		<a href="{{ path('viaje_propuestas_listado', {id: viaje.id}) }}" class="btn btn-link mt-3">Volver al listado</a>
+	</div>
+{% endblock %}

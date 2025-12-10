@@ -1,0 +1,128 @@
+{# Expulsar a un participante del viaje	
+CTAs:
+- Expulsar participante
+- Cancelar
+#}
+{% extends 'base_app.html.twig' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<section class="container py-4" aria-labelledby="expulsar-title">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+                <a href="{{ path('viajes_listado') }}">Mis viajes</a>
+            </li>
+            <li class="breadcrumb-item">
+                <a href="{{ path('viajes_resumen', {id: viaje.id}) }}">{{ viaje.titulo }}</a>
+            </li>
+            <li class="breadcrumb-item">
+                <a href="{{ path('colaboracion_participantes_listado', {id: viaje.id}) }}">Participantes</a>
+            </li>
+            <li class="breadcrumb-item active">Expulsar participante</li>
+        </ol>
+    </nav>
+
+    <h1 id="expulsar-title" class="mb-4 text-danger">
+        <i class="fas fa-user-times me-2"></i>Expulsar Participante
+    </h1>
+
+    <article class="alert alert-warning" role="alert">
+        <h6 class="alert-heading">
+            <i class="fas fa-exclamation-triangle me-2"></i>Usar con responsabilidad
+        </h6>
+        <p class="mb-0">
+            La expulsión es una medida seria que debe usarse solo cuando sea absolutamente necesario.
+            Asegúrate de tener motivos válidos y de haberlo intentado resolver de otra manera primero.
+        </p>
+    </article>
+
+    <div class="row">
+        <div class="col-md-8">
+            <article class="card">
+                <header class="card-header bg-danger bg-opacity-10">
+                    <h5 class="mb-0">Confirmación de expulsión</h5>
+                </header>
+                <div class="card-body">
+                    <form method="POST" action="{{ path('colaboracion_participantes_expulsar', {id: viaje.id, participanteId: participante.id}) }}">
+                        {# Mostrar participante #}
+                        <div class="mb-3">
+                            <label class="form-label">
+                                <strong>Participante a expulsar:</strong>
+                            </label>
+                            <p class="form-control-plaintext">{{ participante.usuario.nombre }}</p>
+                        </div>
+
+                        {# Motivo de expulsión #}
+                        <div class="mb-3">
+                            <label for="motivo" class="form-label">
+                                <strong>Motivo de la expulsión:</strong>
+                            </label>
+                            <textarea class="form-control" 
+                                      id="motivo" 
+                                      name="motivo" 
+                                      rows="5" 
+                                      required
+                                      placeholder="Describe detalladamente el motivo de la expulsión..."></textarea>
+                            <small class="text-muted">
+                                Proporciona un motivo claro y específico. Esta información será visible para el expulsado.
+                            </small>
+                        </div>
+
+                        {# Advertencia #}
+                        <div class="alert alert-danger" role="alert">
+                            <h6 class="mb-2">Confirmación de expulsión:</h6>
+                            <ul class="mb-0 small">
+                                <li>El participante será expulsado inmediatamente</li>
+                                <li>Perderá todo acceso al viaje</li>
+                            </ul>
+                        </div>
+
+                        {# Token CSRF #}
+                        <input type="hidden" name="_token" value="{{ csrf_token('expulsar_' ~ participante.id) }}" />
+
+                        {# Botones #}
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-danger">
+                                <i class="fas fa-user-times me-2"></i>Expulsar Participante
+                            </button>
+                            <a href="{{ path('colaboracion_participantes_listado', {id: viaje.id}) }}" class="btn btn-outline-secondary">
+                                Cancelar
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </article>
+        </div>
+
+        <div class="col-md-4">
+            <article class="card mb-3">
+                <header class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-gavel me-2"></i>Proceso de expulsión</h6>
+                </header>
+                <div class="card-body">
+                    <ol class="small text-muted mb-0">
+                        <li class="mb-2">Se verifica que eres administrador</li>
+                        <li class="mb-2">Se marca al participante como abandonado</li>
+                        <li class="mb-2">Se notifica al expulsado con el motivo</li>
+                        <li class="mb-0">El participante pierde acceso al viaje</li>
+                    </ol>
+                </div>
+            </article>
+
+            <article class="card">
+                <header class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-shield-alt me-2"></i>Protecciones</h6>
+                </header>
+                <div class="card-body">
+                    <ul class="small text-muted mb-0">
+                        <li class="mb-2">Solo administradores pueden expulsar</li>
+                        <li class="mb-0">Se requiere proporcionar un motivo</li>
+                    </ul>
+                </div>
+            </article>
+        </div>
+    </div>
+</section>
+{% endblock %}

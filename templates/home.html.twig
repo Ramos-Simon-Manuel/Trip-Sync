@@ -1,0 +1,68 @@
+{# Descripción: Página principal de TripSync que presenta las características y enlaces principales.
+CTAs: 
+- Explorar viajes públicos.
+ #}
+
+{% extends 'base_app.html.twig' %}
+
+{% block title %}
+	{{ title|default('TripSync') }}
+{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+	<div class="row justify-content-center">
+		<div class="col-lg-8">
+			<header class="text-center mb-5">
+				<h1 class="display-4 mb-3">{{ title }}</h1>
+				<p class="lead">Planifica, comparte gastos y disfruta</p>
+				<p class="text-muted">TripSync se encarga del resto</p>
+			</header>
+
+			<section class="text-center mb-5">
+				<a href="{{ path('dashboard_explorar') }}" class="btn btn-success btn-lg">Explorar viajes públicos</a>
+			</section>
+
+			<section id="features">
+				<div class="row g-4">
+					<div class="col-md-6">
+						<article class="card h-100 shadow-sm fondo_personalizado5">
+							<div class="card-body">
+								<h3 class="card-title">Tu viaje, sin líos</h3>
+								<p class="card-text">Los mejores recuerdos se hacen en equipo. Tú solo te ocupas de vivir la aventura.</p>
+							</div>
+						</article>
+					</div>
+
+					<div class="col-md-6">
+						<article class="card h-100 shadow-sm fondo_personalizado5">
+							<div class="card-body">
+								<h3 class="card-title">Recoge tus mejores momentos</h3>
+								<p class="card-text">Comparte fotos, anécdotas y gastos con tu grupo. ¡Cada detalle cuenta!</p>
+							</div>
+						</article>
+					</div>
+
+					<div class="col-md-6">
+						<article class="card h-100 shadow-sm fondo_personalizado5">
+							<div class="card-body">
+								<h3 class="card-title">Colaboración sin complicaciones</h3>
+								<p class="card-text">Trabaja en equipo sin esfuerzo. Comparte tareas y mantén a todos en la misma página.</p>
+							</div>
+						</article>
+					</div>
+
+					<div class="col-md-6">
+						<article class="card h-100 shadow-sm fondo_personalizado5">
+							<div class="card-body">
+								<h3 class="card-title">Transparencia en cada gasto</h3>
+								<p class="card-text">Controla el bote común, registra aportes y liquidaciones, y salda cuentas en segundos.</p>
+							</div>
+						</article>
+					</div>
+				</div>
+			</section>
+		</div>
+	</div>
+</section>
+{% endblock %}

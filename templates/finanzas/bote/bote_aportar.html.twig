@@ -1,0 +1,41 @@
+{# Descripción: Página para añadir una nueva aportación al bote común de un viaje, incluyendo selección de usuario, importe y concepto.
+CTAs:
+- Cancelar
+- Aportar
+#}
+{% extends 'base_app.html.twig' %}
+
+{% block title %}Nueva aportación - {{ viaje.titulo }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    {% include 'secciones/_navigation.html.twig' with { viaje: viaje, seccionActiva: 'finanzas-bote' } %}
+
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Nueva aportación al bote</h5>
+                </div>
+                <div class="card-body">
+                    {{ form_start(form) }}
+                        <div class="mb-3">
+                            {{ form_row(form.usuario, { 'label': 'Quién aporta', 'attr': {'class': 'form-select'} }) }}
+                        </div>
+                        <div class="mb-3">
+                            {{ form_row(form.importe, { 'label': 'Cantidad', 'attr': {'class': 'form-control'} }) }}
+                        </div>
+                        <div class="mb-3">
+                            {{ form_row(form.descripcion, { 'label': 'Concepto', 'attr': {'placeholder': '(opcional)'} }) }}
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ path('finanzas_bote', {'id': viaje.id}) }}" class="btn btn-outline-secondary">Cancelar</a>
+                            <button class="btn btn-primary" type="submit">Aportar</button>
+                        </div>
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

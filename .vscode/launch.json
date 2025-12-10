@@ -1,0 +1,31 @@
+{
+	// Use IntelliSense para saber los atributos posibles.
+	// Mantenga el puntero para ver las descripciones de los existentes atributos.
+	// Para más información, visite: https://go.microsoft.com/fwlink/?linkid=830387
+	"version": "0.2.0",
+	"configurations": [
+		{
+            "name": "Listen for Xdebug",
+            "type": "php",
+            "request": "launch",
+            "port": 9003,
+            "pathMappings": {
+                "D:/DAW/proyecto-daw-final/trip_sync-dev": "${workspaceFolder}"
+            },
+            "xdebugSettings": {
+                "max_children": 512,
+                "max_data": 1024,
+                "max_depth": 5
+            }
+            
+        },
+        {
+            "type": "chrome",
+            "request": "launch",
+            "name": "Depurar JavaScript en Chrome",
+            "url": "http://127.0.0.1:8000",
+            "webRoot": "${workspaceFolder}/public",
+            "sourceMaps": true
+        }
+	]
+}

@@ -1,0 +1,131 @@
+{# Listado de actividades del viaje	
+CTAs:
+- Nueva actividad (si es admin)
+- Proponer actividad (si no es admin)
+#}
+{% extends 'base_app.html.twig' %}
+
+{% block title %}
+	{{ title }}
+{% endblock %}
+
+{% block content %}
+	<div
+		class="container py-4">
+		{# Navegación unificada: breadcrumb + pestañas del viaje #}
+		{% include 'secciones/_navigation.html.twig' with {
+        viaje: viaje,
+        seccionActiva: 'actividades'
+    } %}
+
+		<section aria-labelledby="listado-actividades-title">
+			<div class="d-flex justify-content-between align-items-center mb-4">
+				<div>
+					<h1 id="listado-actividades-title" class="mb-2">Actividades del viaje</h1>
+					<p class="text-muted">{{ actividades|length }}
+						actividad(es) programada(s)</p>
+				</div>
+				<div>
+					{% if esAdmin %}
+						<a href="{{ path('viajes_actividades_nueva', {'id': viaje.id}) }}" class="btn btn-primary">
+							Nueva actividad
+						</a>
+					{% else %}
+						<a href="{{ path('viajes_propuesta_actividad', {'id': viaje.id}) }}" class="btn btn-success">
+							Proponer actividad
+						</a>
+					{% endif %}
+				</div>
+			</div>
+
+		{% if actividades is empty %}
+			<div class="card">
+				<div class="card-body text-center">
+					<h5>No hay actividades programadas</h5>
+					<p class="text-muted">Comienza añadiendo la primera actividad de tu viaje.</p>
+					{% if esAdmin %}
+						<a href="{{ path('viajes_actividades_nueva', {'id': viaje.id}) }}" class="btn btn-primary">
+							Crear primera actividad
+						</a>
+					{% endif %}
+				</div>
+			</div>
+		{% else %}
+			<div class="row">
+				{% for actividad in actividades %}
+					<div class="col-md-6 col-lg-4 mb-3">
+						<div class="card h-100">
+							<div class="card-body">
+								<div class="d-flex justify-content-between align-items-start mb-3">
+									<div class="flex-grow-1">
+										<div class="d-flex align-items-center mb-2">
+											<i class="fa-solid fa-calendar-day text-primary me-2"></i>
+											<h5 class="card-title mb-0">{{ actividad.titulo }}</h5>
+										</div>
+										{% if actividad.tipo %}
+											<div class="mb-2">
+												<span class="badge bg-primary">
+													<i class="fas fa-tag me-1"></i>
+													{{ actividad.tipo|title }}
+												</span>
+											</div>
+										{% endif %}
+										<div class="d-flex gap-2 mb-2">
+											{% if actividad.destino %}
+												<span class="badge bg-secondary">
+													<i class="fas fa-map-marker-alt me-1"></i>
+													{{ actividad.destino.nombre }}
+												</span>
+											{% endif %}
+											<span class="badge bg-secondary">
+												{{ actividad.estado|title }}
+											</span>
+										</div>
+									</div>
+									<a href="{{ path('viajes_actividades_detalle', {'id': viaje.id, 'actividadId': actividad.id}) }}" class="btn btn-sm btn-outline-secondary">
+										<i class="fas fa-eye me-1"></i>Ver
+									</a>
+								</div>
+
+								{% if actividad.descripcion %}
+									<p class="card-text text-muted mb-3">{{ actividad.descripcion }}</p>
+								{% endif %}
+
+								<div class="row g-2 mb-3">
+									{% if actividad.inicioEn %}
+										<div class="col-12">
+											<div class="d-flex align-items-center text-muted small">
+												<i class="fas fa-calendar-alt me-2"></i>
+												<span>Inicio:
+													{{ actividad.inicioEn|date('d/m/Y H:i') }}</span>
+											</div>
+										</div>
+									{% endif %}
+									{% if actividad.finEn %}
+										<div class="col-12">
+											<div class="d-flex align-items-center text-muted small">
+												<i class="fas fa-calendar-check me-2"></i>
+												<span>Fin:
+													{{ actividad.finEn|date('d/m/Y H:i') }}</span>
+											</div>
+										</div>
+									{% endif %}
+									{% if actividad.inicioEn and actividad.finEn %}
+										<div class="col-12">
+											<div class="d-flex align-items-center text-muted small">
+												<i class="fas fa-clock me-2"></i>
+												<span>Duración:
+													{{ ((actividad.finEn|date('U') - actividad.inicioEn|date('U')) / 3600)|round(1) }}
+													horas</span>
+											</div>
+										</div>
+									{% endif %}
+								</div>
+							</div>
+						</div>
+					</div>
+				{% endfor %}
+			</div>
+		{% endif %}
+	</div>
+{% endblock %}

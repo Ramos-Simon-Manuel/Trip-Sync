@@ -1,0 +1,156 @@
+{# Descripción: Página para que el usuario pueda ver su perfil, incluyendo información personal y configuración de privacidad.
+CTAs:
+- Editar Información
+- Cambiar Contraseña
+- Configuración de Privacidad
+#}
+{% extends 'base_app.html.twig' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<section class="container py-4" aria-labelledby="perfil-title">
+    <h1 id="perfil-title" class="mb-4">Mi Perfil</h1>
+
+    <article class="card">
+        <header class="card-header">
+            <h5 class="mb-0">Información Personal</h5>
+        </header>
+        <div class="card-body">
+            <div class="row">
+                {# Avatar #}
+                <div class="col-md-3 text-center mb-3">
+                    {% if app.user.imgAvatarUrl %}
+                        <img src="{{ app.user.imgAvatarUrl }}" alt="Avatar" 
+                             class="rounded-circle object-fit-cover" width="120" height="120">
+                    {% else %}
+                        <div class="bg-secondary rounded-circle mx-auto d-flex align-items-center justify-content-center" 
+                             style="width: 120px; height: 120px;">
+                            <span class="text-white h2">{{ app.user.nombre|first|upper }}</span>
+                        </div>
+                    {% endif %}
+                </div>
+
+                {# Info #}
+                <div class="col-md-9">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <strong>Nombre:</strong><br>
+                            {{ app.user.nombre }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <strong>Usuario:</strong><br>
+                            {{ app.user.username }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <strong>Email:</strong><br>
+                            {{ app.user.correo }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <strong>Registro:</strong><br>
+                            {{ app.user.creadoEn|date('d/m/Y') }}
+                        </div>
+                        {% if app.user.bio %}
+                        <div class="col-12 mb-3">
+                            <strong>Biografía:</strong><br>
+                            {{ app.user.bio }}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <hr>
+
+            <div class="row">
+                <div class="col-md-6 mb-2">
+                    <a href="{{ path('auth_editar_perfil') }}" class="btn btn-primary w-100">
+                        Editar Información
+                    </a>
+                </div>
+                <div class="col-md-6 mb-2">
+                    <a href="{{ path('auth_cambiar_password') }}" class="btn btn-outline-secondary w-100">
+                        Cambiar Contraseña
+                    </a>
+                </div>
+            </div>
+
+            {# Configuración de Privacidad #}
+            <div class="mt-3">
+                <article class="card">
+                    <header class="card-header">
+                        <h6 class="mb-0">Configuración de Privacidad</h6>
+                    </header>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-6 mb-2">
+                                <strong>Perfil:</strong>
+                                <span class="badge bg-{{ app.user.configPrivacidad.perfil == 'publica' ? 'success' : 'secondary' }}">
+                                    {{ app.user.configPrivacidad.perfil|title }}
+                                </span>
+                            </div>
+                            {# <div class="col-6 mb-2">
+                                <strong>Imágenes:</strong>
+                                <span class="badge bg-{{ app.user.configPrivacidad.imagenes == 'publica' ? 'success' : 'secondary' }}">
+                                    {{ app.user.configPrivacidad.imagenes|title }}
+                                </span>
+                            </div> #}
+                            {# <div class="col-6 mb-2">
+                                <strong>Comentarios:</strong>
+                                <span class="badge bg-{{ app.user.configPrivacidad.comentarios == 'publica' ? 'success' : 'secondary' }}">
+                                    {{ app.user.configPrivacidad.comentarios|title }}
+                                </span>
+                            </div> #}
+                            {# <div class="col-6 mb-2">
+                                <strong>Gastos:</strong>
+                                <span class="badge bg-{{ app.user.configPrivacidad.gastos == 'publica' ? 'success' : 'secondary' }}">
+                                    {{ app.user.configPrivacidad.gastos|title }}
+                                </span>
+                            </div> #}
+                        </div>
+
+                        <div class="mt-3">
+                            <a href="{{ path('auth_configuracion_privacidad') }}" class="btn btn-primary btn-sm w-100">
+                                Modificar Configuración
+                            </a>
+                        </div>
+                    </div>
+                </article>
+            </div>
+
+            {# Derechos RGPD #}
+            <div class="mt-3">
+                <article class="card border-info">
+                    <header class="card-header bg-info bg-opacity-10">
+                        <h6 class="mb-0"><i class="fas fa-shield-alt me-2"></i>Tus Derechos (RGPD)</h6>
+                    </header>
+                    <div class="card-body">
+                        <p class="text-muted small mb-3">
+                            Según el Reglamento General de Protección de Datos (RGPD), tienes derecho a:
+                        </p>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <div class="d-grid">
+                                    <a href="{{ path('rgpd_exportar') }}" class="btn btn-outline-info">
+                                        <i class="fas fa-download me-2"></i>Exportar mis datos
+                                    </a>
+                                    <small class="text-muted mt-1">Descarga todos tus datos en formato JSON/CSV (Art. 20 RGPD)</small>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="d-grid">
+                                    <a href="{{ path('rgpd_eliminar_cuenta') }}" class="btn btn-outline-danger">
+                                        <i class="fas fa-user-times me-2"></i>Eliminar mi cuenta
+                                    </a>
+                                    <small class="text-muted mt-1">Eliminar permanentemente tu cuenta y datos personales (Art. 17 RGPD)</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </article>
+</section>
+{% endblock %}

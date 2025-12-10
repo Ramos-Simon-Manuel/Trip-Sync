@@ -1,0 +1,290 @@
+{# Descripción: Página para ver el resumen de un viaje, incluyendo información general, destinos, alojamientos, actividades y participantes.
+CTAs:
+- Editar viaje
+- Borrar viaje
+- Abandonar viaje
+- Ver destinos
+- Ver alojamientos
+- Ver actividades
+- Ver participantes
+- Ver finanzas
+- Ver propuestas
+- Ver álbum de imágenes
+#}
+{% extends 'base_app.html.twig' %}
+
+{% block title %}
+	{{ title }}
+{% endblock %}
+
+{% block content %}
+	<section class="container py-4" aria-labelledby="resumen-viaje-title">
+		{% include 'secciones/_navigation.html.twig' with {
+        items: [
+            { label: 'Panel principal', path: 'dashboard_panel_principal' },
+            { label: 'Mis viajes', path: 'viajes_listado' },
+            { label: viaje.titulo, active: true }
+        ]
+    } %}
+
+		<div class="row mb-4">
+			<div class="col-md-8">
+				<h1 id="resumen-viaje-title" class="mb-2">{{ viaje.titulo }}</h1>
+				<p class="text-muted">{{ viaje.descripcion }}</p>
+			</div>
+			<div class="col-md-4 text-end">
+				{% if esAdmin %}
+					<a href="{{ path('viajes_editar', {'id': viaje.id}) }}" class="btn btn-primary">
+						Editar viaje
+					</a>
+					<form method="post" action="{{ path('viajes_borrar', {'id': viaje.id}) }}" class="d-inline-block" onsubmit="return confirm('¿Seguro que quieres eliminar este viaje?');">
+						<input type="hidden" name="_token" value="{{ csrf_token('borrar_viaje_' ~ viaje.id) }}">
+						<button type="submit" class="btn btn-outline-danger ms-2">Borrar viaje</button>
+					</form>
+				{% endif %}
+
+				{# Botón Abandonar - visible para participantes #}
+				{% set soyParticipante = false %}
+				{% if app.user %}
+					{% for p in participantes %}
+						{% if p.usuario.username == app.user.username %}
+							{% set soyParticipante = true %}
+						{% endif %}
+					{% endfor %}
+				{% endif %}
+
+				{% if soyParticipante %}
+					{# Si eres el único participante, redirige a la página de advertencia (GET) que mostrará la confirmación y posible borrado #}
+					{% if participantes|length <= 1 %}
+						<a href="{{ path('colaboracion_participantes_abandonar', {'id': viaje.id}) }}" class="btn btn-danger ms-2">
+							<i class="fas fa-sign-out-alt me-1"></i>Abandonar viaje
+						</a>
+					{% else %}
+						{# Modal para confirmar abandono (POST) #}
+						<button type="button" class="btn btn-danger ms-2" data-bs-toggle="modal" data-bs-target="#abandonarModal">
+							<i class="fas fa-sign-out-alt me-1"></i>Abandonar viaje
+						</button>
+					{% endif %}
+				{% endif %}
+			</div>
+		</div>
+
+		{# Modal de confirmación de abandono (se muestra sólo cuando hay >1 participantes) #}
+		<div class="modal fade" id="abandonarModal" tabindex="-1" aria-hidden="true">
+			<div class="modal-dialog modal-dialog-centered">
+				<div class="modal-content">
+					<div class="modal-header">
+						<h5 class="modal-title">Confirmar abandono</h5>
+						<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+					</div>
+					<div class="modal-body">
+						<p>¿Seguro que quieres abandonar este viaje? Podrás volver a unirte si te invitan. Esta acción no eliminará el viaje mientras queden otros participantes.</p>
+					</div>
+					<div class="modal-footer">
+						<form method="post" action="{{ path('colaboracion_participantes_abandonar', {'id': viaje.id}) }}">
+							<input type="hidden" name="_token" value="{{ csrf_token('abandonar_' ~ viaje.id) }}">
+							<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+							<button type="submit" class="btn btn-danger">Sí, abandonar</button>
+						</form>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="row">
+			<div class="col-md-3 mb-3">
+				<div class="card text-center">
+					<div class="card-body">
+						<h5 class="card-title">
+							<i class="fas fa-map-marker-alt text-primary me-2"></i>Destinos
+						</h5>
+						<h2 class="text-primary">{{ destinos|length }}</h2>
+						<a href="{{ path('viajes_destinos_listado', {'id': viaje.id}) }}" class="btn btn-sm btn-outline-secondary">
+							<i class="fas fa-eye me-1"></i>Ver
+						</a>
+					</div>
+				</div>
+			</div>
+			<div class="col-md-3 mb-3">
+				<div class="card text-center">
+					<div class="card-body">
+						<h5 class="card-title">
+							<i class="fas fa-bed text-success me-2"></i>Alojamientos
+						</h5>
+						<h2 class="text-success">{{ alojamientos|length }}</h2>
+						<a href="{{ path('viajes_alojamientos_listado', {'id': viaje.id}) }}" class="btn btn-sm btn-outline-secondary">
+							<i class="fas fa-eye me-1"></i>Ver
+						</a>
+					</div>
+				</div>
+			</div>
+			<div class="col-md-3 mb-3">
+				<div class="card text-center">
+					<div class="card-body">
+						<h5 class="card-title">
+							<i class="fas fa-calendar-day text-info me-2"></i>Actividades
+						</h5>
+						<h2 class="text-info">{{ actividades|length }}</h2>
+						<a href="{{ path('viajes_actividades_listado', {'id': viaje.id}) }}" class="btn btn-sm btn-outline-secondary">
+							<i class="fas fa-eye me-1"></i>Ver
+						</a>
+					</div>
+				</div>
+			</div>
+			<div class="col-md-3 mb-3">
+				<div class="card text-center">
+					<div class="card-body">
+						<h5 class="card-title">
+							<i class="fas fa-users text-warning me-2"></i>Participantes
+						</h5>
+						<h2 class="text-warning">{{ participantes|length }}</h2>
+						<a href="{{ path('colaboracion_participantes_listado', {'id': viaje.id}) }}" class="btn btn-sm btn-outline-secondary">
+							<i class="fas fa-eye me-1"></i>Ver
+						</a>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		{# Segunda fila de tarjetas #}
+		<div class="row">
+			<div class="col-md-3 mb-3">
+				<div class="card text-center">
+					<div class="card-body">
+						<h5 class="card-title">
+							<i class="fas fa-wallet text-success me-2"></i>Finanzas
+						</h5>
+						<h2 class="flex-grow-1">*</h2>
+						<a href="{{ path('finanzas_index', {'id': viaje.id}) }}" class="btn btn-sm btn-outline-secondary">
+							<i class="fas fa-eye me-1"></i>Ver
+						</a>
+					</div>
+				</div>
+			</div>
+			<div class="col-md-3 mb-3">
+				<div class="card text-center">
+					<div class="card-body">
+						<h5 class="card-title">
+							<i class="fas fa-lightbulb text-purple me-2"></i>Propuestas
+						</h5>
+						<h2 class="text-purple">{{ propuestas is defined ? propuestas|length : (viaje.propuestas is defined ? viaje.propuestas|length : 0) }}</h2>
+						<a href="{{ path('viaje_propuestas_listado', {'id': viaje.id}) }}" class="btn btn-sm btn-outline-secondary">
+							<i class="fas fa-eye me-1"></i>Ver
+						</a>
+					</div>
+				</div>
+			</div>
+			<div class="col-md-3 mb-3">
+				<div class="card text-center">
+					<div class="card-body">
+						<h5 class="card-title">
+							<i class="fas fa-images text-danger me-2"></i>Álbum
+						</h5>
+						<h2 class="text-danger">{{ album is defined ? album|length : (viaje.album is defined ? viaje.album|length : (viaje.albums is defined ? viaje.albums|length : 0)) }}</h2>
+						<a href="{{ path('viajes_album', {'id': viaje.id}) }}" class="btn btn-sm btn-outline-secondary">
+							<i class="fas fa-eye me-1"></i>Ver
+						</a>
+					</div>
+				</div>
+			</div>
+			<div
+				class="col-md-3 mb-3">{# Espacio para otras tarjetas futuras #}
+			</div>
+		</div>
+
+		<div class="row">
+			<div class="col-md-6 mb-4">
+				<div class="card">
+					<div class="card-header">
+						<h5 class="mb-0">
+							<i class="fas fa-info-circle text-primary me-2"></i>Información del viaje
+						</h5>
+					</div>
+					<div class="card-body">
+						<p>
+							<i class="fas fa-calendar-alt text-primary me-2"></i>
+							<strong>Fechas:</strong>
+							{{ viaje.fechaInicio|date('d/m/Y') }}
+							-
+							{{ viaje.fechaFin|date('d/m/Y') }}</p>
+						{% if viaje.presupuestoTotal %}
+							<p>
+								<i class="fas fa-euro-sign text-success me-2"></i>
+								<strong>Presupuesto:</strong>
+								{{ viaje.presupuestoTotal }}€</p>
+						{% endif %}
+						<p>
+							<i class="fas fa-info-circle text-info me-2"></i>
+							<strong>Estado:</strong>
+							<span class="badge bg-{{ viaje.estado == 'planificando' ? 'info' : (viaje.estado == 'en_curso' ? 'success' : 'danger') }}">
+								{{ viaje.estado|title }}
+							</span>
+
+
+							
+						</p>
+						<p>
+							<i class="fas fa-eye{{ viaje.visibilidad == 'publico' ? '' : '-slash' }} text-secondary me-2"></i>
+							<strong>Visibilidad:</strong>
+							{{ viaje.visibilidad|title }}</p>
+						<p>
+							<i class="fas fa-clock text-warning me-2"></i>
+							<strong>Duración:</strong>
+							{{ ((viaje.fechaFin|date('U') - viaje.fechaInicio|date('U')) / 86400)|round }} días</p>
+						{% if viaje.adminActual %}
+							<p>
+								<i class="fas fa-user-shield text-danger me-2"></i>
+								<strong>Administrador:</strong>
+								{{ viaje.adminActual.nombre }}</p>
+						{% endif %}
+						{% if viaje.creadoPor %}
+							<p>
+								<i class="fas fa-user-plus text-primary me-2"></i>
+								<strong>Creado por:</strong>
+								{{ viaje.creadoPor.nombre }}</p>
+						{% endif %}
+						{% if viaje.creadoEn %}
+							<p>
+								<i class="fas fa-calendar-plus text-success me-2"></i>
+								<strong>Fecha de creación:</strong>
+								{{ viaje.creadoEn|date('d/m/Y H:i') }}</p>
+						{% endif %}
+						{% if viaje.actualizadoEn %}
+							<p>
+								<i class="fas fa-edit text-info me-2"></i>
+								<strong>Última actualización:</strong>
+								{{ viaje.actualizadoEn|date('d/m/Y H:i') }}</p>
+						{% endif %}
+					</div>
+				</div>
+			</div>
+
+			<div class="col-md-6 mb-4">
+				<div class="card">
+					<div class="card-header">
+						<h5 class="mb-0">
+							<i class="fas fa-calendar-check text-info me-2"></i>Próximas actividades
+						</h5>
+					</div>
+					<div class="card-body">
+						{% if proximasActividades is empty %}
+							<p class="text-muted">No hay actividades programadas próximamente.</p>
+						{% else %}
+							{% for actividad in proximasActividades|slice(0, 3) %}
+								<div class="mb-3">
+									<h6 class="mb-1">
+										<i class="fas fa-calendar-day text-primary me-2"></i>
+										{{ actividad.titulo }}
+									</h6>
+									<small class="text-muted">
+										<i class="fas fa-calendar-alt me-1"></i>{{ actividad.inicioEn|date('d/m/Y H:i') }}
+									</small>
+								</div>
+							{% endfor %}
+						{% endif %}
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+{% endblock %}

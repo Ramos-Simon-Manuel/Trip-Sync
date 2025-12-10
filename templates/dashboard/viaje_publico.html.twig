@@ -1,0 +1,536 @@
+{# Descripción: Página para ver la versión pública de un viaje finalizado, mostrando información general, destinos, alojamientos, actividades y participantes.
+CTAs:
+- Volver a Explorar Viajes
+- Ver Detalles del Viaje (si está disponible)
+#}
+{% extends 'base_app.html.twig' %}
+
+{% block title %}
+	{{ title }}
+{% endblock %}
+
+{% block content %}
+	<section
+		class="container py-4" aria-labelledby="viaje-publico-title">
+		{# Breadcrumb para visitantes #}
+		<nav aria-label="breadcrumb" class="mb-3">
+			<ol class="breadcrumb">
+				<li class="breadcrumb-item">
+					<a href="{{ path('home') }}">Inicio</a>
+				</li>
+				<li class="breadcrumb-item">
+					<a href="{{ path('dashboard_explorar') }}">Explorar viajes</a>
+				</li>
+				<li class="breadcrumb-item active" aria-current="page">{{ viaje.titulo }}</li>
+			</ol>
+		</nav>
+
+		{# Alerta indicando que es vista pública #}
+		<div class="alert alert-info border-info mb-4">
+			<div class="d-flex align-items-center">
+				<i class="fa-solid fa-globe fa-2x me-3"></i>
+				<div>
+					<h6 class="alert-heading mb-1">Vista pública</h6>
+					<small class="mb-0">
+						Estás viendo la versión pública de este viaje. Algunos datos pueden estar ocultos según la configuración de privacidad de cada participante.
+					</small>
+				</div>
+			</div>
+		</div>
+
+		{# Encabezado del viaje #}
+		<div class="row mb-4">
+			<div class="col-md-8">
+				<h1 id="viaje-publico-title" class="mb-2">{{ viaje.titulo }}</h1>
+				{% if viaje.descripcion %}
+					<p class="text-muted">{{ viaje.descripcion }}</p>
+				{% endif %}
+			</div>
+			<div class="col-md-4 text-end">
+				<span class="badge bg-success fs-6">
+					<i class="fa-solid fa-check-circle"></i>
+					Viaje finalizado
+				</span>
+			</div>
+		</div>
+
+		{# Cards de resumen #}
+		<div class="row mb-4">
+			<div class="col-md-3 mb-3">
+				<div class="card text-center h-100">
+					<div class="card-body">
+						<i class="fa-solid fa-map-location-dot fa-2x text-primary mb-2"></i>
+						<h5 class="card-title">Destinos</h5>
+						<h2 class="text-primary">{{ viaje.destinos|length }}</h2>
+					</div>
+				</div>
+			</div>
+			<div class="col-md-3 mb-3">
+				<div class="card text-center h-100">
+					<div class="card-body">
+						<i class="fa-solid fa-hotel fa-2x text-success mb-2"></i>
+						<h5 class="card-title">Alojamientos</h5>
+						<h2 class="text-success">{{ viaje.alojamientos|length }}</h2>
+					</div>
+				</div>
+			</div>
+			<div class="col-md-3 mb-3">
+				<div class="card text-center h-100">
+					<div class="card-body">
+						<i class="fa-solid fa-calendar-day text-info me-2"></i>
+						<h5 class="card-title">Actividades</h5>
+						<h2 class="text-info">{{ viaje.actividades|length }}</h2>
+					</div>
+				</div>
+			</div>
+			<div class="col-md-3 mb-3">
+				<div class="card text-center h-100">
+					<div class="card-body">
+						<i class="fa-solid fa-users fa-2x text-warning mb-2"></i>
+						<h5 class="card-title">Participantes</h5>
+						<h2 class="text-warning">{{ participantes|length }}</h2>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<div
+			class="row">
+			{# Columna izquierda: Información general #}
+			<div class="col-md-6 mb-4">
+				<div class="card h-100">
+					<div class="card-header bg-primary text-white">
+						<h5 class="mb-0">
+							<i class="fa-solid fa-circle-info"></i>
+							Información del viaje</h5>
+					</div>
+					<div class="card-body">
+						{% if viaje.fechaInicio %}
+							<div class="mb-3">
+								<strong>
+									<i class="fa-solid fa-calendar"></i>
+									Fechas:</strong>
+								<p class="ms-4 mb-0">
+									{{ viaje.fechaInicio|date('d/m/Y') }}
+									{% if viaje.fechaFin %}
+										-
+										{{ viaje.fechaFin|date('d/m/Y') }}
+									{% endif %}
+								</p>
+							</div>
+						{% endif %}
+
+						<div class="mb-3">
+							<strong>
+								<i class="fa-solid fa-flag-checkered"></i>
+								Estado:</strong>
+							<p class="ms-4 mb-0">
+								<span class="badge bg-secondary">Finalizado</span>
+							</p>
+						</div>
+
+						<div class="mb-3">
+							<strong>
+								<i class="fa-solid fa-eye"></i>
+								Visibilidad:</strong>
+							<p class="ms-4 mb-0">
+								<span class="badge bg-success">Público</span>
+							</p>
+						</div>
+
+						{% if viaje.creadoEn %}
+							<div>
+								<strong>
+									<i class="fa-solid fa-clock"></i>
+									Publicado:</strong>
+								<p class="ms-4 mb-0">{{ viaje.creadoEn|date('d/m/Y') }}</p>
+							</div>
+						{% endif %}
+					</div>
+				</div>
+			</div>
+
+			{# Columna derecha: Participantes con privacidad #}
+			<div class="col-md-6 mb-4">
+				<div class="card h-100">
+					<div class="card-header bg-warning text-dark">
+						<h5 class="mb-0">
+							<i class="fa-solid fa-users"></i>
+							Participantes del viaje</h5>
+					</div>
+					<div class="card-body">
+						{% if participantes is not empty %}
+							<ul class="list-group list-group-flush">
+								{% for participante in participantes %}
+									<li class="list-group-item d-flex align-items-start">
+										{# Avatar según privacidad #}
+										{% if participante.avatar_visible %}
+											<img src="{{ participante.avatar_visible }}" alt="{{ participante.nombre_visible }}" class="rounded-circle me-3" style="width: 50px; height: 50px; object-fit: cover;">
+										{% else %}
+											<div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px;">
+												<i class="fa-solid fa-user fa-lg"></i>
+											</div>
+										{% endif %}
+
+										{# Información del participante #}
+										<div class="flex-grow-1">
+											<div class="d-flex align-items-center mb-1">
+												<strong class="me-2">{{ participante.nombre_visible }}</strong>
+												{% if participante.es_admin %}
+													<span class="badge bg-primary">Administrador</span>
+												{% endif %}
+												{% if participante.config_privacidad.perfil == 'privada' %}
+													<span class="badge bg-secondary ms-1">
+														<i class="fa-solid fa-lock"></i>
+														Privado
+													</span>
+												{% endif %}
+											</div>
+
+											{# Estado de participación #}
+											<div class="mb-1">
+												<small class="text-muted">
+													<i class="fa-solid fa-circle-check text-success"></i>
+													<strong>Estado:</strong>
+													{% if participante.estado_participacion == 'aceptado' %}
+														<span class="text-success">Participante activo</span>
+													{% elseif participante.estado_participacion == 'pendiente' %}
+														<span class="text-warning">Invitación pendiente</span>
+													{% else %}
+														{{ participante.estado_participacion|capitalize }}
+													{% endif %}
+												</small>
+											</div>
+
+											{# Información adicional si no es privado #}
+											{% if participante.config_privacidad.perfil != 'privada' %}
+												{# Bio del usuario #}
+												{% if participante.bio_visible %}
+													<div class="mb-2">
+														<small class="text-muted">
+															<i class="fa-solid fa-user-pen"></i>
+															<strong>Bio:</strong>
+														</small>
+														<p class="text-muted small mb-2">{{ participante.bio_visible }}</p>
+													</div>
+												{% endif %}
+
+												<div class="row">
+													<div class="col-6">
+														<small class="text-muted">
+															<i class="fa-solid fa-calendar-plus"></i>
+															<strong>Unido:</strong><br>
+															<span class="text-info">
+																{% if participante.unido_en %}
+																	{{ participante.unido_en|date('d/m/Y') }}
+																{% else %}
+																	N/A
+																{% endif %}
+															</span>
+														</small>
+													</div>
+													<div class="col-6">
+														<small class="text-muted">
+															<i class="fa-solid fa-user-clock"></i>
+															<strong>Perfil:</strong><br>
+															<span class="text-info">Público</span>
+														</small>
+													</div>
+												</div>
+											{% endif %}
+										</div>
+									</li>
+								{% endfor %}
+							</ul>
+						{% else %}
+							<p class="text-muted">No hay información de participantes disponible.</p>
+						{% endif %}
+
+						{# Nota sobre privacidad #}
+						<div class="alert alert-light border mt-3 mb-0">
+							<small class="text-muted">
+								<i class="fa-solid fa-shield-halved"></i>
+								Los usuarios con perfil privado aparecen como "Participante X" y su información personal está oculta.
+							</small>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		{# Sección de destinos con alojamientos y actividades agrupados #}
+		{% if viaje.destinos|length > 0 %}
+			{% for destino in viaje.destinos %}
+				<div class="card mb-4">
+					<div class="card-header bg-primary text-white">
+						<h5 class="mb-0">
+							<i class="fa-solid fa-map-location-dot"></i>
+							{{ destino.nombre }}
+							{% if destino.orden %}
+								<small class="text-white-50">(Destino {{ destino.orden }})</small>
+							{% endif %}
+						</h5>
+					</div>
+					<div class="card-body">
+						{# Información del destino #}
+						<div class="row mb-4">
+							<div class="col-md-8">
+								{% if destino.descripcion %}
+									<p class="text-muted mb-3">{{ destino.descripcion }}</p>
+								{% endif %}
+
+								{# Ubicación #}
+								{# {% if destino.ubicacion %}
+									<div class="mb-3">
+										<strong class="text-primary">
+											<i class="fa-solid fa-map-marker-alt"></i>
+											Ubicación:
+										</strong>
+										<p class="ms-3 mb-0">{{ destino.ubicacion|join(', ') }}</p>
+									</div>
+								{% endif %} #}
+
+								{# Fechas de llegada y salida #}
+								{% if destino.fechaLlegada %}
+									<div class="mb-3">
+										<strong class="text-primary">
+											<i class="fa-solid fa-calendar-check"></i>
+											Fechas:
+										</strong>
+										<p class="ms-3 mb-0">
+											Llegada: {{ destino.fechaLlegada|date('d/m/Y') }}
+											{% if destino.fechaSalida %}
+												<br>Salida: {{ destino.fechaSalida|date('d/m/Y') }}
+											{% endif %}
+										</p>
+									</div>
+								{% endif %}
+							</div>
+							<div class="col-md-4">
+								{# Estadísticas del destino #}
+								<div class="card border-primary">
+									<div class="card-body text-center">
+										<h6 class="card-title text-primary">Estadísticas</h6>
+										<div class="row">
+											<div class="col-6">
+												<i class="fa-solid fa-calendar-day text-info me-2"></i>
+												<h4 class="text-info">{{ destino.actividades|length }}</h4>
+												<small class="text-muted">Actividades</small>
+											</div>
+											<div class="col-6">
+												<i class="fa-solid fa-hotel fa-2x text-success mb-2"></i>
+												<h4 class="text-success">{{ destino.alojamientos|length }}</h4>
+												<small class="text-muted">Alojamientos</small>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+
+						{# Subsección de alojamientos en este destino #}
+						{% set alojamientos_destino = viaje.alojamientos|filter(a => a.destino and a.destino.id == destino.id) %}
+						{% if alojamientos_destino|length > 0 %}
+							<div class="mb-4">
+								<h6 class="text-success mb-3">
+									<i class="fa-solid fa-hotel"></i>
+									Alojamientos en {{ destino.nombre }}
+								</h6>
+								<div class="row">
+									{% for alojamiento in alojamientos_destino %}
+										<div class="col-md-6 mb-3">
+											<div class="card border-success h-100">
+												<div class="card-body">
+													<h6 class="card-title">
+														<i class="fa-solid fa-hotel text-success"></i>
+														{{ alojamiento.nombre }}
+													</h6>
+													{% if alojamiento.tipo %}
+														<span class="badge bg-success mb-2">{{ alojamiento.tipo }}</span>
+													{% endif %}
+													{% if alojamiento.direccion %}
+														<p class="card-text text-muted small mb-2">
+															<i class="fa-solid fa-map-marker-alt"></i>
+															{{ alojamiento.direccion }}
+														</p>
+													{% endif %}
+
+													{# Fechas de check-in/check-out #}
+													{% if alojamiento.fechaCheckin %}
+														<div class="mb-2">
+															<small class="text-muted">
+																<i class="fa-solid fa-calendar-check"></i>
+																<strong>Check-in:</strong> {{ alojamiento.fechaCheckin|date('d/m/Y') }}
+																{% if alojamiento.fechaCheckout %}
+																	<br>
+																	<i class="fa-solid fa-calendar-xmark"></i>
+																	<strong>Check-out:</strong> {{ alojamiento.fechaCheckout|date('d/m/Y') }}
+																{% endif %}
+															</small>
+														</div>
+													{% endif %}
+
+													{# Información económica #}
+													<div class="row">
+														{% if alojamiento.precioEstimado %}
+															<div class="col-6">
+																<small class="text-muted">
+																	<i class="fa-solid fa-euro-sign"></i>
+																	<strong>Precio estimado:</strong><br>
+																	<span class="text-success">{{ alojamiento.precioEstimado }}€</span>
+																</small>
+															</div>
+														{% endif %}
+														{% if alojamiento.costeReal %}
+															<div class="col-6">
+																<small class="text-muted">
+																	<i class="fa-solid fa-money-bill-wave"></i>
+																	<strong>Coste real:</strong><br>
+																	<span class="text-danger">{{ alojamiento.costeReal }}€</span>
+																</small>
+															</div>
+														{% endif %}
+													</div>
+
+													{# Valoración #}
+													{% if alojamiento.valoracionPromedio %}
+														<div class="mt-2">
+															<small class="text-muted">
+																<i class="fa-solid fa-star text-warning"></i>
+																<strong>Valoración:</strong> {{ alojamiento.valoracionPromedio }}/5
+															</small>
+														</div>
+													{% endif %}
+												</div>
+											</div>
+										</div>
+									{% endfor %}
+								</div>
+							</div>
+						{% endif %}
+
+						{# Subsección de actividades en este destino #}
+						{% set actividades_destino = viaje.actividades|filter(a => a.destino and a.destino.id == destino.id) %}
+						{% if actividades_destino|length > 0 %}
+							<div>
+								<h6 class="text-info mb-3">
+									<i class="fa-solid fa-calendar-day text-info me-2"></i>
+									Actividades en {{ destino.nombre }}
+								</h6>
+								<div class="row">
+									{% for actividad in actividades_destino %}
+										<div class="col-md-4 mb-3">
+											<div class="card border-info h-100">
+												<div class="card-body">
+													<h6 class="card-title">
+														<i class="fa-solid fa-calendar-day text-info me-2"></i>
+														{{ actividad.titulo }}
+													</h6>
+													{% if actividad.tipo %}
+														<span class="badge bg-info mb-2">{{ actividad.tipo }}</span>
+													{% endif %}
+													{% if actividad.descripcion %}
+														<p class="card-text text-muted small mb-2">{{ actividad.descripcion|slice(0, 100) }}...</p>
+													{% endif %}
+
+													{# Fechas de la actividad #}
+													{% if actividad.inicioEn %}
+														<div class="mb-2">
+															<small class="text-muted">
+																<i class="fa-solid fa-calendar-check"></i>
+																<strong>Inicio:</strong> {{ actividad.inicioEn|date('d/m/Y H:i') }}
+																{% if actividad.finEn %}
+																	<br>
+																	<i class="fa-solid fa-calendar-xmark"></i>
+																	<strong>Fin:</strong> {{ actividad.finEn|date('d/m/Y H:i') }}
+																{% endif %}
+															</small>
+														</div>
+													{% endif %}
+
+													{# Ubicación #}
+													{# {% if actividad.ubicacion %}
+														<div class="mb-2">
+															<small class="text-muted">
+																<i class="fa-solid fa-map-marker-alt"></i>
+																<strong>Ubicación:</strong> {{ actividad.ubicacion|join(', ') }}
+															</small>
+														</div>
+													{% endif %} #}
+
+													{# Información económica #}
+													<div class="row">
+														{% if actividad.precioEstimado %}
+															<div class="col-6">
+																<small class="text-muted">
+																	<i class="fa-solid fa-euro-sign"></i>
+																	<strong>Precio estimado:</strong><br>
+																	<span class="text-success">{{ actividad.precioEstimado }}€</span>
+																</small>
+															</div>
+														{% endif %}
+														{% if actividad.costeReal %}
+															<div class="col-6">
+																<small class="text-muted">
+																	<i class="fa-solid fa-money-bill-wave"></i>
+																	<strong>Coste real:</strong><br>
+																	<span class="text-danger">{{ actividad.costeReal }}€</span>
+																</small>
+															</div>
+														{% endif %}
+													</div>
+
+													{# Valoración #}
+													{% if actividad.valoracionPromedio %}
+														<div class="mt-2">
+															<small class="text-muted">
+																<i class="fa-solid fa-star text-warning"></i>
+																<strong>Valoración:</strong> {{ actividad.valoracionPromedio }}/5
+															</small>
+														</div>
+													{% endif %}
+
+													{# Estado #}
+													{% if actividad.estado %}
+														<div class="mt-2">
+															<span class="badge bg-secondary">{{ actividad.estado }}</span>
+														</div>
+													{% endif %}
+												</div>
+											</div>
+										</div>
+									{% endfor %}
+								</div>
+							</div>
+						{% endif %}
+					</div>
+				</div>
+			{% endfor %}
+		{% endif %}
+
+		{# Nota final sobre privacidad y CTA #}
+		<div class="card border-success">
+			<div class="card-body text-center">
+				<h5 class="card-title">
+					<i class="fa-solid fa-heart text-danger"></i>
+					¿Te inspiró este viaje?
+				</h5>
+				<p class="card-text">
+					Crea tu propia cuenta en TripSync y comparte tus aventuras con el mundo.
+				</p>
+				<div class="btn-group" role="group">
+					<a href="{{ path('dashboard_explorar') }}" class="btn btn-outline-primary">
+						<i class="fa-solid fa-compass"></i>
+						Explorar más viajes
+					</a>
+					{% if not app.user %}
+						<a href="{{ path('auth_login_registro') }}" class="btn btn-success">
+							<i class="fa-solid fa-user-plus"></i>
+							Crear cuenta gratis
+						</a>
+					{% endif %}
+				</div>
+			</div>
+		</div>
+	</section>
+{% endblock %}

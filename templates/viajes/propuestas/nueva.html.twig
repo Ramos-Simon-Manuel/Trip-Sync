@@ -1,0 +1,33 @@
+{# Crear una nueva propuesta para el viaje	
+CTAs:
+- Guardar propuesta
+- Cancelar
+#}
+{% extends 'base_app.html.twig' %}
+{% block title %}Crear propuesta
+{% endblock %}
+{% block content %}
+	<div class="container mt-4">
+		<h2>Nueva propuesta para el viaje:
+			{{ viaje.titulo }}</h2>
+		{{ form_start(form) }}
+		<div class="mb-3">
+			{{ form_row(form.titulo) }}
+		</div>
+		<div class="mb-3">
+			{{ form_row(form.descripcion) }}
+		</div>
+		<div class="mb-3">
+			{{ form_row(form.tipo) }}
+		</div>
+		<div class="mb-3">
+			{{ form_row(form.datos_json) }}
+			<small class="form-text text-muted">Opcional: datos avanzados en formato JSON.</small>
+		</div>
+		<div class="mb-3">
+			{{ form_row(form.submit) }}
+		</div>
+		{{ form_end(form) }}
+		<a href="{{ path('viaje_propuestas_listado', {id: viaje.id}) }}" class="btn btn-link">Volver al listado</a>
+	</div>
+{% endblock %}

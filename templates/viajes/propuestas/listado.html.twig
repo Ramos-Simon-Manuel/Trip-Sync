@@ -1,0 +1,242 @@
+{# Listado de propuestas del viaje	
+CTAs:
+- Aprobar propuesta (si es admin)
+- Rechazar propuesta (si es admin)
+- Iniciar votación (si es admin)
+- Ver resultados de votación
+#}
+{% extends 'base_app.html.twig' %}
+
+{% block title %}Propuestas - {{ viaje.titulo }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    {# Navegación #}
+    {% include 'secciones/_navigation.html.twig' with {
+        viaje: viaje,
+        seccionActiva: 'propuestas'
+    } %}
+
+    <section aria-labelledby="propuestas-title">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 id="propuestas-title">
+                <i class="fas fa-lightbulb me-2"></i>Propuestas
+            </h1>
+        </div>
+
+        {# Info para usuarios #}
+        <div class="alert alert-info mb-4">
+            <h6 class="alert-heading">
+                <i class="fas fa-info-circle me-2"></i>¿Cómo funcionan las propuestas?
+            </h6>
+            <p class="mb-0 small">
+                {% if esAdmin %}
+                    Como <strong>administrador</strong>, puedes aprobar, rechazar o iniciar votaciones sobre las propuestas. 
+                    Las propuestas se crean automáticamente cuando los participantes sugieren destinos, actividades o alojamientos.
+                {% else %}
+                    Las propuestas se crean automáticamente cuando sugieres nuevos destinos, actividades o alojamientos. 
+                    El administrador las revisará y podrá aprobarlas, rechazarlas o iniciar una votación grupal.
+                {% endif %}
+            </p>
+        </div>
+
+        {% if propuestas is empty %}
+            {# Estado vacío #}
+            <div class="text-center py-5">
+                <div class="mb-3">
+                    <i class="fas fa-lightbulb text-muted display-1 opacity-25"></i>
+                </div>
+                <h5 class="text-muted">No hay propuestas</h5>
+                <p class="text-muted">
+                    {% if esAdmin %}
+                        Cuando los participantes propongan destinos, actividades o alojamientos, aparecerán aquí para que las revises.
+                    {% else %}
+                        Sugiere destinos, actividades o alojamientos para que aparezcan aquí.
+                    {% endif %}
+                </p>
+            </div>
+        {% else %}
+            {# Listado de propuestas #}
+            <div class="row g-3">
+                {% for propuesta in propuestas %}
+                    {% set datos = propuesta.datos %}
+                    {% set tipo = propuesta.tipo %}
+                    <div class="col-12">
+                        <div class="card shadow-sm">
+                            <div class="card-body">
+                                <div class="row align-items-center">
+                                    {# Icono según tipo #}
+                                    <div class="col-auto">
+                                        <div class="d-flex align-items-center justify-content-center bg-{{ tipo == 'anadir_destino' ? 'info' : (tipo == 'anadir_actividad' ? 'success' : (tipo == 'anadir_alojamiento' ? 'warning' : 'secondary')) }} bg-opacity-10 text-{{ tipo == 'anadir_destino' ? 'info' : (tipo == 'anadir_actividad' ? 'success' : (tipo == 'anadir_alojamiento' ? 'warning' : 'secondary')) }} rounded-3" style="width: 48px; height: 48px;">
+                                            {% if tipo == 'anadir_destino' %}
+                                                <i class="fas fa-map-marker-alt"></i>
+                                            {% elseif tipo == 'anadir_actividad' %}
+                                                <i class="fas fa-calendar-check"></i>
+                                            {% elseif tipo == 'anadir_alojamiento' %}
+                                                <i class="fas fa-hotel"></i>
+                                            {% elseif tipo == 'cambio_rol' %}
+                                                <i class="fas fa-user-shield"></i>
+                                            {% elseif tipo == 'expulsion' %}
+                                                <i class="fas fa-user-times"></i>
+                                            {% else %}
+                                                <i class="fas fa-lightbulb"></i>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+
+                                    {# Información #}
+                                    <div class="col">
+                                        <h5 class="mb-1">
+                                            {{ datos.titulo ?? 'Propuesta sin título' }}
+                                        </h5>
+                                        <p class="text-muted mb-2 small">
+                                            <i class="fas fa-user me-1"></i>
+                                            Propuesto por <strong>{{ propuesta.creadoPor.nombre }}</strong>
+                                            <span class="mx-2">•</span>
+                                            <i class="fas fa-clock me-1"></i>
+                                            {{ propuesta.creadoEn|date('d/m/Y H:i') }}
+                                        </p>
+                                        
+                                        {# Tipo de propuesta #}
+                                        <span class="badge bg-secondary me-2">
+                                            {% if tipo == 'anadir_destino' %}
+                                                <i class="fas fa-map-marker-alt me-1"></i>Destino
+                                            {% elseif tipo == 'anadir_actividad' %}
+                                                <i class="fas fa-calendar-check me-1"></i>Actividad
+                                            {% elseif tipo == 'anadir_alojamiento' %}
+                                                <i class="fas fa-hotel me-1"></i>Alojamiento
+                                            {% elseif tipo == 'cambio_rol' %}
+                                                <i class="fas fa-user-shield me-1"></i>Cambio de rol
+                                            {% elseif tipo == 'expulsion' %}
+                                                <i class="fas fa-user-times me-1"></i>Expulsión
+                                            {% else %}
+                                                <i class="fas fa-lightbulb me-1"></i>Otra
+                                            {% endif %}
+                                        </span>
+
+                                        {# Estado #}
+                                        {% if propuesta.estado == 'pendiente' %}
+                                            <span class="badge bg-secondary"><i class="fas fa-clock me-1"></i>Pendiente</span>
+                                        {% elseif propuesta.estado == 'aprobada' %}
+                                            <span class="badge bg-success"><i class="fas fa-check me-1"></i>Aprobada</span>
+                                        {% elseif propuesta.estado == 'rechazada' %}
+                                            <span class="badge bg-danger"><i class="fas fa-times me-1"></i>Rechazada</span>
+                                        {% elseif propuesta.estado == 'votacion_abierta' %}
+                                            <span class="badge bg-info"><i class="fas fa-vote-yea me-1"></i>En votación</span>
+                                            {% if resultadosVotacion[propuesta.id] is defined %}
+                                                <br><small class="text-muted">Resultados: Sí: {{ resultadosVotacion[propuesta.id].si }} No: {{ resultadosVotacion[propuesta.id].no }}</small>
+                                            {% endif %}
+                                        {% endif %}
+
+                                        {# Detalles adicionales #}
+                                        {% if tipo == 'anadir_destino' and datos.nombre is defined %}
+                                            <p class="mb-0 mt-2 small text-muted">
+                                                <strong>Destino:</strong> {{ datos.nombre }}
+                                                <br><strong>Llegada:</strong> {{ datos.fecha_llegada ? datos.fecha_llegada|date('d/m/Y') : 'No especificada' }}
+                                                <br><strong>Salida:</strong> {{ datos.fecha_salida ? datos.fecha_salida|date('d/m/Y') : 'No especificada' }}
+                                            </p>
+                                        {% elseif tipo == 'anadir_actividad' and datos.actividad_titulo is defined %}
+                                            <p class="mb-0 mt-2 small text-muted">
+                                                <strong>Actividad:</strong> {{ datos.actividad_titulo }}
+                                                {% if datos.tipo is defined %}
+                                                    <br><strong>Tipo:</strong> {{ datos.tipo }}
+                                                {% endif %}
+                                                <br><strong>Inicio:</strong> {{ datos.inicio_en ? datos.inicio_en|date('d/m/Y H:i') : 'No especificada' }}
+                                                <br><strong>Fin:</strong> {{ datos.fin_en ? datos.fin_en|date('d/m/Y H:i') : 'No especificada' }}
+                                            </p>
+                                        {% elseif tipo == 'anadir_alojamiento' and datos.nombre is defined %}
+                                            <p class="mb-0 mt-2 small text-muted">
+                                                <strong>Alojamiento:</strong> {{ datos.nombre }}
+                                                {% if datos.tipo is defined %}
+                                                    <br><strong>Tipo:</strong> {{ datos.tipo }}
+                                                {% endif %}
+                                                <br><strong>Check-in:</strong> {{ datos.fecha_checkin ? datos.fecha_checkin|date('d/m/Y') : 'No especificada' }}
+                                                <br><strong>Check-out:</strong> {{ datos.fecha_checkout ? datos.fecha_checkout|date('d/m/Y') : 'No especificada' }}
+                                            </p>
+                                        {% endif %}
+                                    </div>
+
+                                    {# Acciones (solo admin) #}
+                                    {% if esAdmin and propuesta.estado == 'pendiente' %}
+                                        <div class="col-auto">
+                                            <div class="btn-group" role="group">
+                                                {# Aprobar #}
+                                                <form method="post" action="{{ path('viaje_propuesta_aprobar', {id: viaje.id, propuestaId: propuesta.id}) }}" class="d-inline">
+                                                    <button type="submit" class="btn btn-sm btn-success" title="Aprobar propuesta" onclick="return confirm('¿Aprobar esta propuesta?')">
+                                                        <i class="fas fa-check"></i>
+                                                        <span class="d-none d-md-inline ms-1">Aprobar</span>
+                                                    </button>
+                                                </form>
+
+                                                {# Rechazar #}
+                                                <form method="post" action="{{ path('viaje_propuesta_rechazar', {id: viaje.id, propuestaId: propuesta.id}) }}" class="d-inline">
+                                                    <button type="submit" class="btn btn-sm btn-danger" title="Rechazar propuesta" onclick="return confirm('¿Rechazar esta propuesta?')">
+                                                        <i class="fas fa-times"></i>
+                                                        <span class="d-none d-md-inline ms-1">Rechazar</span>
+                                                    </button>
+                                                </form>
+
+                                                {# Iniciar votación #}
+                                                <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#votacionModal{{ propuesta.id }}" title="Iniciar votación">
+                                                    <i class="fas fa-vote-yea"></i>
+                                                    <span class="d-none d-md-inline ms-1">Votar</span>
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        {# Modal para iniciar votación #}
+                                        <div class="modal fade" id="votacionModal{{ propuesta.id }}" tabindex="-1">
+                                            <div class="modal-dialog">
+                                                <div class="modal-content">
+                                                    <form method="post" action="{{ path('viaje_propuesta_iniciar_votacion', {id: viaje.id, propuestaId: propuesta.id}) }}">
+                                                        <div class="modal-header">
+                                                            <h5 class="modal-title">Iniciar Votación</h5>
+                                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                        </div>
+                                                        <div class="modal-body">
+                                                            <p>Se iniciará una votación para que todos los participantes decidan sobre esta propuesta.</p>
+                                                            <div class="mb-3">
+                                                                <label for="duracion{{ propuesta.id }}" class="form-label">Duración (días)</label>
+                                                                <input type="number" class="form-control" id="duracion{{ propuesta.id }}" name="duracion_dias" value="3" min="1" max="30" required>
+                                                                <small class="text-muted">Los participantes tendrán este tiempo para votar</small>
+                                                            </div>
+                                                        </div>
+                                                        <div class="modal-footer">
+                                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                                            <button type="submit" class="btn btn-primary">Iniciar Votación</button>
+                                                        </div>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    {% endif %}
+
+                                    {# Botón para votar si hay votación abierta #}
+                                    {% if votacionesAbiertas[propuesta.id] is defined %}
+                                        <div class="col-auto">
+                                            <a href="{{ path('viajes_votacion_ver', {id: viaje.id, votacionId: votacionesAbiertas[propuesta.id].id}) }}" class="btn btn-sm btn-primary">
+                                                <i class="fas fa-vote-yea"></i>
+                                                <span class="d-none d-md-inline ms-1">Votar</span>
+                                            </a>
+                                        </div>
+                                    {% endif %}
+
+                                    {# Botón para cerrar votación (solo admin) #}
+                                    {% if esAdmin and votacionesAbiertas[propuesta.id] is defined %}
+                                        <div class="col-auto">
+                                            <a href="{{ path('viajes_votacion_cerrar_form', {id: viaje.id, votacionId: votacionesAbiertas[propuesta.id].id}) }}" class="btn btn-sm btn-warning">
+                                                <i class="fas fa-stop"></i>
+                                                <span class="d-none d-md-inline ms-1">Cerrar votación</span>
+                                            </a>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

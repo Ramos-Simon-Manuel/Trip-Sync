@@ -1,0 +1,91 @@
+{# Descripción: Página para que el usuario configure la visibilidad de su información en viajes públicos.
+CTAs:
+- Volver al Perfil
+- Guardar cambios
+#}
+{% extends 'base_app.html.twig' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<section class="container py-4" aria-labelledby="config-privacidad-title">
+    <h1 id="config-privacidad-title" class="mb-4">Configuración de Privacidad</h1>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <article class="card">
+                <header class="card-header">
+                    <h5 class="mb-0">Control de Visibilidad</h5>
+                </header>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <strong>¿Cómo funciona?</strong><br>
+                        Cuando un viaje se hace público, tu configuración determina qué información se muestra:
+                        <ul class="mb-0 mt-2">
+                            <li><strong>Pública:</strong> Tu información real se muestra</li>
+                            <li><strong>Privada:</strong> Apareces como "Participante X"</li>
+                        </ul>
+                    </div>
+                    
+                    {{ form_start(form) }}
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="border rounded p-3">
+                                {{ form_row(form.perfil) }}
+                                <small class="text-muted">
+                                    Controla si se muestra tu nombre, avatar y biografía
+                                </small>
+                            </div>
+                        </div>
+                        
+                        {# Campos deshabilitados temporalmente falta implementar la funcionalidades #}
+                        {# <div class="col-md-6 mb-3">
+                            <div class="border rounded p-3">
+                                {{ form_row(form.imagenes) }}
+                                <small class="text-muted">
+                                    Controla si se muestran las fotos que subas al álbum
+                                </small>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <div class="border rounded p-3">
+                                {{ form_row(form.comentarios) }}
+                                <small class="text-muted">
+                                    Controla si se muestran tus comentarios en actividades y gastos
+                                </small>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <div class="border rounded p-3">
+                                {{ form_row(form.gastos) }}
+                                <small class="text-muted">
+                                    Controla si se muestran los gastos que hayas pagado
+                                </small>
+                            </div>
+                        </div> #}
+                    </div>
+                    
+                    <div class="alert alert-warning">
+                        <strong>Importante:</strong> Los cambios afectan a todos los viajes cuando se hagan públicos. 
+                        Dentro del grupo siempre se ve tu información completa.
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ path('auth_perfil') }}" class="btn btn-secondary">
+                            Volver al Perfil
+                        </a>
+                        {{ form_widget(form.guardar) }}
+                    </div>
+                    
+                    {{ form_end(form) }}
+                </div>
+            </article>
+        </div>
+    </div>
+</section>
+{% endblock %}

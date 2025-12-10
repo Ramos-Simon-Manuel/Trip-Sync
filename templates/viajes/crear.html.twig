@@ -1,0 +1,77 @@
+{# Descripción: Página para crear un nuevo viaje, incluyendo título, descripción y fechas.
+CTAs:
+- Cancelar
+- Guardar
+#}
+{% extends 'base_app.html.twig' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<section class="container py-4" aria-labelledby="crear-title">
+    <h1 id="crear-title" class="mb-4">{{ title }}</h1>
+    
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-body">
+                    {{ form_start(form) }}
+                    
+                    <div class="mb-3">
+                        {{ form_row(form.titulo) }}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form_row(form.descripcion) }}
+                    </div>
+
+                    <div class="alert alert-info">
+                        <strong>Nota:</strong> El viaje se creará como privado por defecto. Podrás publicarlo una vez que haya finalizado desde la opción de editar viaje.
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            {{ form_row(form.fecha_inicio) }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            {{ form_row(form.fecha_fin) }}
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ path('viajes_listado') }}" class="btn btn-secondary">
+                            Cancelar
+                        </a>
+                        {{ form_widget(form.guardar, {'attr': {'class': 'btn btn-primary'}}) }}
+                    </div>
+
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+
+        <!-- Panel de ayuda -->
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Consejos</h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <strong>Título:</strong> Incluye destino y fecha
+                        </li>
+                        <li class="mb-2">
+                            <strong>Fechas:</strong> Define el período del viaje
+                        </li>
+                        <li class="mb-2">
+                            <strong>Estado:</strong> Se calcula automáticamente
+                        </li>
+                        <li class="mb-0">
+                            <strong>Presupuesto:</strong> Se suma automáticamente
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,88 @@
+{# Crear una nueva actividad para el viaje	
+CTAs:
+- Guardar actividad
+- Cancelar
+#}
+{% extends 'base_app.html.twig' %}
+
+{% block title %}
+	{{ title }}
+{% endblock %}
+
+{% block content %}
+	<section
+		class="container py-4" aria-labelledby="crear-actividad-title">
+		{# Navegación unificada: breadcrumb + pestañas del viaje #}
+		{% include 'secciones/_navigation.html.twig' with {
+        viaje: viaje,
+        seccionActiva: 'actividades',
+        breadcrumbItems: [
+            { label: 'Crear actividad', active: true }
+        ]
+    } %}
+
+		<h1 id="crear-actividad-title" class="mb-4">Nueva actividad</h1>
+		<p class="text-muted">Añadir una actividad al viaje "{{ viaje.titulo }}"</p>
+
+		<div class="row justify-content-center">
+			<div class="col-lg-8">
+				<div class="card">
+					<div class="card-header">
+						<h5 class="mb-0">Información de la actividad</h5>
+					</div>
+					<div class="card-body">
+						{{ form_start(form) }}
+
+						<div class="row">
+							<div class="col-md-8 mb-3">
+								{{ form_row(form.titulo) }}
+							</div>
+							<div class="col-md-4 mb-3">
+								{{ form_row(form.tipo) }}
+							</div>
+						</div>
+
+						<div class="mb-3">
+							{{ form_row(form.descripcion) }}
+						</div>
+
+						{% if form.destino is defined %}
+							<div class="mb-3">
+								{{ form_row(form.destino) }}
+							</div>
+						{% endif %}
+
+						<div class="row">
+							<div class="col-md-6 mb-3">
+								{{ form_row(form.inicio_en) }}
+							</div>
+							<div class="col-md-6 mb-3">
+								{{ form_row(form.fin_en) }}
+							</div>
+						</div>
+
+						<div class="row">
+							<div class="col-md-6 mb-3">
+								{{ form_row(form.precio_estimado) }}
+							</div>
+							<div class="col-md-6 mb-3">
+								{{ form_row(form.estado) }}
+							</div>
+						</div>
+
+						<hr>
+
+						<div class="d-flex justify-content-between">
+							<a href="{{ path('viajes_actividades_listado', {'id': viaje.id}) }}" class="btn btn-secondary">
+								Cancelar
+							</a>
+							{{ form_widget(form.guardar) }}
+						</div>
+
+						{{ form_end(form) }}
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+{% endblock %}

@@ -1,0 +1,84 @@
+{# Descripción: Página para explorar viajes públicos compartidos por otros usuarios.
+CTAs:
+- Ver viaje
+#}
+{% extends 'base_app.html.twig' %}
+
+{% block title %}
+	{{ title|default('Explorar viajes públicos') }}
+{% endblock %}
+
+{% block content %}
+	<section class="container py-4" aria-labelledby="explorar-title">
+		<p class="text-muted text-uppercase small mb-1">Viajes públicos</p>
+		<h1 id="explorar-title" class="mb-4">{{ title|default('Explorar viajes públicos') }}</h1>
+
+		{% if viajes_procesados is not empty %}
+			<div class="row">
+				{% for vp in viajes_procesados %}
+					{% set viaje = vp.viaje %}
+					{% set participantes = vp.participantes %}
+					<div class="col-md-6 col-lg-4 mb-3">
+						<div class="card h-100">
+							<div class="card-body">
+								<h5 class="card-title">{{ viaje.titulo }}</h5>
+
+								{% if viaje.descripcion %}
+									{% set desc = viaje.descripcion %}
+									<p class="card-text text-muted small">
+										{% if desc|length > 100 %}
+											{{ desc|slice(0, 100) }}…
+										{% else %}
+											{{ desc }}
+										{% endif %}
+									</p>
+								{% endif %}
+
+								{# Mostrar participantes con privacidad aplicada #}
+								<div class="mb-2">
+									<small class="text-muted">
+										<i class="fa-solid fa-users"></i>
+										{{ participantes|length }}
+										participante
+										{% if participantes|length > 1 %}s
+										{% endif %}
+									</small>
+								</div>
+
+								{# Información de fechas #}
+								{% if viaje.fechaInicio %}
+									<div class="mb-2">
+										<small class="text-muted">
+											<i class="fa-solid fa-calendar"></i>
+											{{ viaje.fechaInicio|date('d/m/Y') }}
+											{% if viaje.fechaFin %}
+												-
+												{{ viaje.fechaFin|date('d/m/Y') }}
+											{% endif %}
+										</small>
+									</div>
+								{% endif %}
+
+								<div class="d-flex justify-content-between align-items-center mt-3">
+									<span class="badge bg-success">
+										<i class="fa-solid fa-globe"></i>
+										Público
+									</span>
+									<a href="{{ path('dashboard_viaje_publico', {id: viaje.id}) }}" class="btn btn-sm btn-outline-primary">
+										Ver viaje
+										<i class="fa-solid fa-arrow-right ms-1"></i>
+									</a>
+								</div>
+							</div>
+						</div>
+					</div>
+				{% endfor %}
+			</div>
+		{% else %}
+			<div class="alert alert-info">
+				<i class="fa-solid fa-info-circle"></i>
+				Aún no hay viajes públicos publicados. Sé el primero en compartir tu aventura!
+			</div>
+		{% endif %}
+	</section>
+{% endblock %}

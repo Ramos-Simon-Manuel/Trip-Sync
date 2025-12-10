@@ -1,0 +1,219 @@
+{# Álbum de imágenes del viaje 
+CTAs:
+- Subir imágenes
+- Asociar imágenes a elementos del viaje
+#}
+{% extends 'base_app.html.twig' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    {# Navegación unificada: breadcrumb + pestañas del viaje #}
+    {% include 'secciones/_navigation.html.twig' with {
+        viaje: viaje,
+        seccionActiva: 'resumen'
+    } %}
+
+    <section aria-labelledby="album-title">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 id="album-title">
+                <i class="fas fa-images me-2"></i>Álbum de {{ viaje.titulo }}
+            </h1>
+        </div>
+
+    {# Formulario para subir imágenes #}
+    <article class="card mb-4">
+        <header class="card-header bg-primary bg-opacity-10">
+            <h5 class="mb-0"><i class="fas fa-cloud-upload-alt me-2"></i>Subir imágenes</h5>
+        </header>
+        <div class="card-body">
+            <form method="POST" action="{{ path('viajes_album_subir', {id: viaje.id}) }}" enctype="multipart/form-data" id="formSubirImagenes">
+                <div class="mb-3">
+                    <label for="imagenes" class="form-label">
+                        Selecciona imágenes (solo JPG - máximo 10 MB cada una)
+                    </label>
+                    <input type="file" 
+                           class="form-control" 
+                           id="imagenes" 
+                           name="imagenes[]" 
+                           accept="image/jpeg" 
+                           multiple 
+                           required>
+                    <small class="text-muted">
+                        <i class="fas fa-info-circle me-1"></i>
+                        Puedes seleccionar varias imágenes a la vez
+                    </small>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label for="relacion_tipo" class="form-label">
+                            <i class="fas fa-link me-1"></i>Asociar a (opcional)
+                        </label>
+                        <select class="form-select" id="relacion_tipo" name="relacion_tipo">
+                            <option value="">-- Sin asociar --</option>
+                            <option value="destino"><i class="fas fa-map-marker-alt me-1"></i>Destino</option>
+                            <option value="actividad"><i class="fas fa-calendar-check me-1"></i>Actividad</option>
+                            <option value="alojamiento"><i class="fas fa-hotel me-1"></i>Alojamiento</option>
+                        </select>
+                        <small class="text-muted">
+                            Vincula las imágenes a un elemento del viaje
+                        </small>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="relacion_id" class="form-label">Elemento específico</label>
+                        <select class="form-select" id="relacion_id" name="relacion_id" disabled>
+                            <option value="">-- Selecciona primero un tipo --</option>
+                        </select>
+                        <small class="text-muted" id="elemento-ayuda">
+                            Primero selecciona un tipo de elemento
+                        </small>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-upload me-2"></i>Subir imágenes
+                </button>
+            </form>
+        </div>
+    </article>
+
+    {# Estructura completa de árbol: Destinos -> Alojamiento -> Actividades #}
+    {% if estructura|length > 0 %}
+        {% macro mostrar_nodo(nodo, viaje) %}
+            {% set totalImagenes = nodo.imagenes|length %}
+            {% for hijo in nodo.hijos %}
+                {% set totalImagenes = totalImagenes + hijo.imagenes|length %}
+                {% for nieto in hijo.hijos %}
+                    {% set totalImagenes = totalImagenes + nieto.imagenes|length %}
+                {% endfor %}
+            {% endfor %}
+            <details class="mb-3" {% if nodo.tipo == 'destino' %}open{% endif %}>
+                <summary class="h5 mb-3">
+                    {% if nodo.tipo == 'destino' %}
+                        <i class="fas fa-map-marker-alt text-info me-2"></i>Destino: {{ nodo.nombre }}
+                        {% if totalImagenes > 0 %}
+                            <span class="badge bg-info ms-2">{{ totalImagenes }} <i class="fas fa-images"></i></span>
+                        {% endif %}
+                    {% elseif nodo.tipo == 'alojamiento' %}
+                        <i class="fas fa-hotel text-warning me-2"></i>Alojamiento: {{ nodo.nombre }}
+                        {% if totalImagenes > 0 %}
+                            <span class="badge bg-warning text-dark ms-2">{{ totalImagenes }} <i class="fas fa-images"></i></span>
+                        {% endif %}
+                    {% elseif nodo.tipo == 'actividad' %}
+                        <i class="fas fa-calendar-check text-success me-2"></i>Actividad: {{ nodo.nombre }}
+                        {% if totalImagenes > 0 %}
+                            <span class="badge bg-success ms-2">{{ totalImagenes }} <i class="fas fa-images"></i></span>
+                        {% endif %}
+                    {% else %}
+                        <i class="fas fa-image text-muted me-2"></i>{{ nodo.nombre }}
+                        {% if totalImagenes > 0 %}
+                            <span class="badge bg-secondary ms-2">{{ totalImagenes }} <i class="fas fa-images"></i></span>
+                        {% endif %}
+                    {% endif %}
+                </summary>
+                
+                {# Imágenes del nodo #}
+                {% if nodo.imagenes %}
+                    <div class="row g-3 mb-3">
+                        {% for imagen in nodo.imagenes %}
+                            <div class="col-md-4 col-lg-3">
+                                <article class="card h-100 shadow-sm">
+                                    <a href="{{ imagen.url }}" target="_blank" class="position-relative">
+                                        <img src="{{ imagen.url }}" 
+                                             class="card-img-top object-fit-cover" 
+                                             alt="{{ imagen.nombreArchivo }}"
+                                             height="200">
+                                        <div class="position-absolute top-0 end-0 m-2">
+                                            <span class="badge bg-dark bg-opacity-75">
+                                                <i class="fas fa-expand-alt"></i>
+                                            </span>
+                                        </div>
+                                    </a>
+                                    <div class="card-body p-2">
+                                        <h6 class="card-title mb-1 text-truncate small">
+                                            {{ imagen.nombreArchivo }}
+                                        </h6>
+                                        <p class="card-text mb-1">
+                                            <small class="text-muted">
+                                                <i class="fas fa-user me-1"></i>{{ imagen.subidoPor.nombre }}
+                                            </small>
+                                        </p>
+                                        <p class="card-text mb-1">
+                                            <small class="text-muted">
+                                                <i class="fas fa-calendar me-1"></i>{{ imagen.creadoEn|date('d/m/Y H:i') }}
+                                            </small>
+                                        </p>
+                                        <p class="card-text mb-0">
+                                            <small class="text-muted">
+                                                <i class="fas fa-weight me-1"></i>{{ (imagen.tamanoBits / 1024 / 1024)|number_format(2) }} MB
+                                            </small>
+                                        </p>
+                                    </div>
+                                    {% set esAdminUsuario = false %}
+                                    {% for participante in viaje.participantes %}
+                                        {% if participante.usuario.id == app.user.id and participante.esAdmin %}
+                                            {% set esAdminUsuario = true %}
+                                        {% endif %}
+                                    {% endfor %}
+                                    {% if app.user.id == imagen.subidoPor.id or esAdminUsuario %}
+                                    <div class="card-footer p-2">
+                                        <form method="POST" 
+                                              action="{{ path('viajes_album_eliminar', {id: viaje.id, imagenId: imagen.id}) }}"
+                                              onsubmit="return confirm('¿Estás seguro de que quieres eliminar esta imagen?');">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger w-100">
+                                                <i class="fas fa-trash me-1"></i>Eliminar
+                                            </button>
+                                        </form>
+                                    </div>
+                                    {% endif %}
+                                </article>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                {# Hijos recursivos #}
+                {% if nodo.hijos %}
+                    <div class="ms-4">
+                        {% for hijo in nodo.hijos %}
+                            {{ _self.mostrar_nodo(hijo, viaje) }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </details>
+        {% endmacro %}
+
+        {% for nodo in estructura %}
+            {{ _self.mostrar_nodo(nodo, viaje) }}
+        {% endfor %}
+
+        {# Información del álbum #}
+        <div class="mt-4 text-center text-muted">
+            <small>
+                <i class="fas fa-images me-1"></i>
+                Total: {{ estructura|reduce((carry, nodo) => carry + nodo.imagenes|length + nodo.hijos|reduce((subcarry, hijo) => subcarry + hijo.imagenes|length + hijo.hijos|reduce((subsubcarry, nieto) => subsubcarry + nieto.imagenes|length, 0), 0), 0) }} imagen(es) en el álbum
+            </small>
+        </div>
+    {% else %}
+        {# Estado vacío #}
+        <div class="text-center py-5">
+            <div class="mb-3">
+                <i class="fas fa-image text-muted display-1 opacity-25"></i>
+            </div>
+            <h5 class="text-muted">No hay imágenes en el álbum</h5>
+            <p class="text-muted">
+                ¡Sé el primero en subir imágenes de este viaje!
+            </p>
+        </div>
+    {% endif %}
+</section>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+    {{ parent() }}
+    <script src="{{ asset('js/album-elementos.js') }}"></script>
+{% endblock %}

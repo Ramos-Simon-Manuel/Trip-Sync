@@ -1,0 +1,11 @@
+{
+	"todo-tree.tree.scanMode": "open files",
+	"github.copilot.enable": {
+		"*": true,
+		"plaintext": false,
+		"markdown": true,
+		"scminput": false,
+		"php": true,
+		"twig": true
+	}
+}

@@ -1,0 +1,180 @@
+{# Descripción: Página para editar un viaje existente, incluyendo título, descripción, fechas y opciones de publicación.
+CTAs:
+- Cancelar
+- Guardar
+#}
+{% extends 'base_app.html.twig' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<section class="container py-4" aria-labelledby="editar-viaje-title">
+	{% include 'secciones/_navigation.html.twig' with {
+		items: [
+			{ label: 'Panel principal', path: 'dashboard_panel_principal' },
+			{ label: 'Mis viajes', path: 'viajes_listado' },
+			{ label: viaje.titulo, path: 'viajes_resumen', params: {id: viaje.id} },
+			{ label: 'Editar viaje', active: true }
+		]
+	} %}
+
+	{# Formulario para modificar el viaje #}
+	<div class="row">
+			<div class="col-lg-8">
+				<div class="card">
+					<header class="card-header">
+						<h4 id="editar-viaje-title" class="mb-0">Editar viaje</h4>
+						<small class="text-muted">Modifica los datos del viaje "{{ viaje.titulo }}"</small>
+					</header>
+					<div class="card-body">
+						{{ form_start(form) }}
+
+						<div class="mb-3">
+							{{ form_row(form.titulo) }}
+						</div>
+
+						<div class="mb-3">
+							{{ form_row(form.descripcion) }}
+						</div>
+
+						{% if puede_publicar %}
+							<div class="mb-3">
+								<div class="card border-success">
+									<div class="card-header bg-success text-white">
+										<h6 class="mb-0">
+											<i class="fa-solid fa-globe"></i> Opciones de Publicación
+										</h6>
+									</div>
+									<div class="card-body">
+										<p class="mb-3">
+											<i class="fa-solid fa-check-circle text-success"></i>
+											El viaje está <strong>finalizado</strong> y puede ser publicado para que otros usuarios lo vean.
+										</p>
+										{% if form.visibilidad is defined %}
+											{{ form_label(form.visibilidad, 'Opciones de visibilidad') }}
+											{% for child in form.visibilidad %}
+												<div class="form-check">
+													{{ form_widget(child) }}
+													{{ form_label(child) }}
+												</div>
+											{% endfor %}
+											<small class="form-text text-muted">
+												{{ form_help(form.visibilidad) }}
+												Los participantes pueden configurar su privacidad individual desde su perfil.
+											</small>
+										{% endif %}
+									</div>
+								</div>
+							</div>
+						{% else %}
+							<div class="alert alert-info">
+								<h6 class="alert-heading">
+									<i class="fa-solid fa-info-circle"></i> Requisitos para publicar
+								</h6>
+								<p class="mb-1">Para publicar este viaje, debe cumplir:</p>
+								<ul class="mb-0">
+									<li>
+										{% if estado_finalizado %}
+											<i class="fa-solid fa-check text-success"></i> Estado: <strong>Finalizado</strong>
+										{% else %}
+											<i class="fa-solid fa-xmark text-danger"></i> Estado actual: <strong>{{ viaje.estado }}</strong> (debe estar finalizado)
+										{% endif %}
+									</li>
+									<li>
+										{% if fecha_fin_pasada %}
+											<i class="fa-solid fa-check text-success"></i> La fecha de fin ha pasado
+										{% else %}
+											<i class="fa-solid fa-xmark text-danger"></i> La fecha de fin aún no ha pasado
+											{% if viaje.fechaFin %}
+												({{ viaje.fechaFin|date('d/m/Y') }})
+											{% endif %}
+										{% endif %}
+									</li>
+								</ul>
+							</div>
+						{% endif %}
+
+						<div class="row">
+							<div class="col-md-6 mb-3">
+								{{ form_row(form.fecha_inicio) }}
+							</div>
+							<div class="col-md-6 mb-3">
+								{{ form_row(form.fecha_fin) }}
+							</div>
+						</div>
+
+						<div class="d-flex justify-content-between">
+							<a href="{{ path('viajes_resumen', {'id': viaje.id}) }}" class="btn btn-secondary">
+								Cancelar
+							</a>
+							<div>
+								{{ form_widget(form.guardar, {'attr': {'class': 'btn btn-primary'}}) }}
+							</div>
+						</div>
+
+						{{ form_end(form) }}
+
+						{# Botón Eliminar separado fuera del formulario de edición para evitar forms anidados #}
+						{% if viaje.creadoPor.id == app.user.id %}
+							<form method="post" action="{{ path('viajes_borrar', {'id': viaje.id}) }}" class="d-inline-block mt-2"
+							 onsubmit="return confirm('¿Seguro que quieres eliminar este viaje?');">
+								<input type="hidden" name="_token" value="{{ csrf_token('borrar_viaje_' ~ viaje.id) }}">
+								<button type="submit" class="btn btn-outline-danger">Eliminar</button>
+							</form>
+						{% endif %}
+					</div>
+				</div>
+			</div>
+
+			{# Panel de información del viaje #}
+			<div class="col-lg-4">
+				<div class="card mb-3">
+					<div class="card-body">
+						<h5 class="card-title">Información actual</h5>
+						<dl class="row">
+							<dt class="col-sm-5">Estado:</dt>
+							<dd class="col-sm-7">
+								<span class="badge bg-{{ viaje.estado == 'planificando' ? 'info' : (viaje.estado == 'en_curso' ? 'success' : 'danger') }}">
+									{{ viaje.estado|title }}
+								</span>
+							</dd>
+							<dt class="col-sm-5">Visibilidad:</dt>
+							<dd class="col-sm-7">{{ viaje.visibilidad|title }}</dd>
+							<dt class="col-sm-5">Creado:</dt>
+							<dd class="col-sm-7">{{ viaje.creadoEn|date('d/m/Y') }}</dd>
+							{% if viaje.presupuestoTotal %}
+								<dt class="col-sm-5">Presupuesto:</dt>
+								<dd class="col-sm-7">{{ viaje.presupuestoTotal }}€</dd>
+							{% endif %}
+						</dl>
+					</div>
+				</div>
+
+				{# Panel de Consejos #}
+				<div class="card">
+					<div class="card-body">
+						<h5 class="card-title">Consejos</h5>
+						<ul class="list-unstyled">
+							<li class="mb-2">
+								<strong>Título:</strong>
+								Incluye destino y fecha
+							</li>
+							<li class="mb-2">
+								<strong>Fechas:</strong>
+								Define el período del viaje
+							</li>
+							<li class="mb-2">
+								<strong>Estado:</strong>
+								Se calcula automáticamente
+							</li>
+							<li class="mb-0">
+								<strong>Presupuesto:</strong>
+								Se suma automáticamente
+							</li>
+						</ul>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+{% endblock %}

@@ -1,0 +1,184 @@
+{# Descripción: Página para mostrar las notificaciones del usuario, indicando el número de notificaciones no leídas y permitiendo marcar como leídas o eliminar notificaciones.
+CTAs:
+- Ver invitación
+- Ver viaje
+- Ver propuesta
+- Marcar leída
+- Eliminar notificación
+#}
+{% extends 'base_app.html.twig' %}
+
+{% block title %}Notificaciones- TripSync{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-10 col-xl-8">
+            {# Header #}
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <div class="d-flex align-items-center">
+                    <div class="icon-circle bg-primary bg-opacity-10 text-primary me-3">
+                        <i class="fas fa-bell fa-lg"></i>
+                    </div>
+                    <div>
+                        <h2 class="mb-0">Notificaciones</h2>
+                        <p class="text-muted mb-0 small">
+                            {% if num_no_leidas > 0 %}
+                                <span class="badge bg-danger">{{ num_no_leidas }} nueva(s)</span>
+                            {% else %}
+                                Todas las notificaciones leídas
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            {% if notificaciones|length == 0 %}
+                {# Estado vacío #}
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body text-center py-5">
+                        <i class="fas fa-bell-slash fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted mb-2">No tienes notificaciones</h5>
+                        <p class="text-muted small mb-0">Cuando haya actividad en tus viajes, te notificaremos aquí</p>
+                    </div>
+                </div>
+            {% else %}
+                {# Lista de notificaciones #}
+                <div class="card border-0 shadow-sm">
+                    <div class="list-group list-group-flush">
+                        {% for notif in notificaciones %}
+                            {% set payload = notif.payload ?? {} %}
+                            {% set tipoLegible = notif.tipo ? notif.tipo|replace({'_': ' '})|title : 'General' %}
+                            {% set viajeId = payload.viaje_id ?? payload.viajeId ?? null %}
+                            {% set viajeTitulo = payload.viaje_titulo ?? payload.viaje_nombre ?? payload.viaje ?? payload.viajeTitulo ?? null %}
+                            {% set creadorNombre = payload.creador_nombre ?? payload.creado_por ?? payload.invitado_por ?? payload.usuario ?? (payload.creador is defined ? payload.creador : null) %}
+                        <div class="list-group-item {% if not notif.leidoEn %}bg-danger bg-opacity-10{% endif %} border-2">
+                            <div class="d-flex align-items-start">
+                                {# Icono según tipo #}
+                                <div class="d-flex align-items-center justify-content-center rounded-3 me-3 {% if notif.tipo == 'nueva_propuesta' or notif.tipo == 'votacion_abierta' %}bg-info bg-opacity-10 text-info{% elseif notif.tipo == 'invitacion_viaje' %}bg-secondary bg-opacity-10 text-secondary{% elseif notif.tipo == 'invitacion_aceptada' %}bg-success bg-opacity-10 text-success{% elseif notif.tipo == 'invitacion_rechazada' %}bg-danger bg-opacity-10 text-danger{% else %}bg-secondary bg-opacity-10 text-secondary{% endif %}" style="width: 48px; height: 48px;">
+                                    {% if notif.tipo == 'nueva_propuesta' %}
+                                        <i class="fas fa-lightbulb"></i>
+                                    {% elseif notif.tipo == 'votacion_abierta' %}
+                                        <i class="fas fa-vote-yea"></i>
+                                    {% elseif notif.tipo == 'invitacion_viaje' %}
+                                        <i class="fas fa-envelope"></i>
+                                    {% elseif notif.tipo == 'invitacion_aceptada' %}
+                                        <i class="fas fa-user-check"></i>
+                                    {% elseif notif.tipo == 'invitacion_rechazada' %}
+                                        <i class="fas fa-user-times"></i>
+                                    {% elseif notif.tipo == 'propuesta_aprobada' %}
+                                        <i class="fas fa-check-circle"></i>
+                                    {% elseif notif.tipo == 'propuesta_rechazada' %}
+                                        <i class="fas fa-times-circle"></i>
+                                    {% else %}
+                                        <i class="fas fa-info-circle"></i>
+                                    {% endif %}
+                                </div>
+
+                                <div class="flex-grow-1">
+                                    <div class="d-flex justify-content-between align-items-start mb-1">
+                                        <div>
+                                            <h6 class="mb-1">
+                                                {% if notif.payload.titulo is defined %}
+                                                    {{ notif.payload.titulo }}
+                                                {% else %}
+                                                    {{ notif.tipo|replace({'_': ' '})|title }}
+                                                {% endif %}
+                                            </h6>
+                                            <p class="mb-0 small">
+                                                {% if notif.payload.mensaje is defined %}
+                                                    {{ notif.payload.mensaje }}
+                                                {% elseif notif.tipo == 'invitacion_viaje' %}
+                                                    Has recibido una invitación para unirte a un viaje
+                                                {% elseif notif.tipo == 'nueva_propuesta' %}
+                                                    Nueva propuesta para revisar en tu viaje
+                                                {% elseif notif.tipo == 'votacion_abierta' %}
+                                                    Votación abierta - tu opinión cuenta
+                                                {% else %}
+                                                    {{ notif.tipo|replace({'_': ' '})|title }}
+                                                {% endif %}
+                                            </p>
+                                            <ul class="list-unstyled small text-muted mb-2">
+                                                <li>
+                                                    <i class="fas fa-tag me-1"></i>
+                                                    Tipo: <span class="text-capitalize">{{ tipoLegible }}</span>
+                                                </li>
+                                                <li>
+                                                    <i class="fas fa-route me-1"></i>
+                                                    Viaje:
+                                                    {% if viajeId %}
+                                                        <a href="{{ path('viajes_resumen', {id: viajeId}) }}" class="text-decoration-none">
+                                                            {{ viajeTitulo ?? 'Ver viaje' }}
+                                                        </a>
+                                                    {% else %}
+                                                        {{ viajeTitulo ?? 'No disponible' }}
+                                                    {% endif %}
+                                                </li>
+                                                <li>
+                                                    <i class="fas fa-user-edit me-1"></i>
+                                                    Creado por: {{ creadorNombre ?? 'No disponible' }}
+                                                </li>
+                                            </ul>
+                                        </div>
+                                        
+                                        <div class="text-end ms-3">
+                                            {% if not notif.leidoEn %}
+                                                <span class="badge bg-primary mb-2">Nueva</span>
+                                            {% endif %}
+                                            <small class="text-muted d-block">{{ notif.creadoEn|date('d/m H:i') }}</small>
+                                        </div>
+                                    </div>
+
+                                    {# Enlaces de acción #}
+                                    <div class="d-flex gap-2 mt-2">
+                                        {% if notif.tipo == 'invitacion_viaje' and notif.payload.enlace is defined %}
+                                            <a href="{{ notif.payload.enlace }}" class="btn btn-sm btn-outline-secondary">
+                                                <i class="fas fa-envelope-open me-1"></i> Ver invitación
+                                            </a>
+                                        {% endif %}
+                                        
+                                        {% if viajeId and notif.tipo != 'invitacion_viaje' %}
+                                            <a href="{{ path('viajes_resumen', {id: viajeId}) }}" class="btn btn-sm btn-outline-primary">
+                                                <i class="fas fa-eye me-1"></i> Ver viaje
+                                            </a>
+                                        {% endif %}
+                                        
+                                        {% if notif.payload.propuesta_id is defined and viajeId %}
+                                            <a href="{{ path('viaje_propuestas_listado', {id: viajeId}) }}" class="btn btn-sm btn-outline-info">
+                                                <i class="fas fa-comments me-1"></i> Ver propuesta
+                                            </a>
+                                        {% endif %}
+                                        
+                                        {% if not notif.leidoEn %}
+                                            <a href="{{ path('usuario_notificacion_leer', {id: notif.id}) }}" class="btn btn-sm btn-outline-success">
+                                                <i class="fas fa-check me-1"></i> Marcar leída
+                                            </a>
+                                        {% endif %}
+
+                                        <form method="post" action="{{ path('usuario_notificacion_eliminar', {id: notif.id}) }}" class="d-inline" onsubmit="return confirm('¿Estás seguro de que quieres eliminar esta notificación?')">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                <i class="fas fa-trash me-1"></i> Eliminar
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                {# Información adicional #}
+                <div class="card border-0 bg-light mt-3">
+                    <div class="card-body">
+                        <p class="small text-muted mb-0">
+                            <i class="fas fa-info-circle me-1"></i>
+                            <strong>Tip:</strong> Mantente al día con las notificaciones para no perderte ninguna actividad importante en tus viajes.
+                        </p>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,96 @@
+{# Descripción: Página de autenticación que incluye formularios para iniciar sesión y registrarse.
+CTAs:
+- Iniciar sesión
+- Crear cuenta
+#}
+{% extends 'base_app.html.twig' %}
+
+{% block content %}
+<section class="container py-5" aria-labelledby="auth-title">
+	<h1 id="auth-title" class="text-center mb-5">{{ title }}</h1>
+
+	<div class="row justify-content-center g-4">
+		{# Login Section #}
+		<div class="col-md-5">
+			<article class="card">
+				<div class="card-body">
+					<h2 class="text-center mb-4">Iniciar sesión</h2>
+					{{ form_start(loginForm, { 'action': path('auth_login'), 'method': 'POST' }) }}
+
+					<div class="mb-3">
+						{{ form_label(loginForm['username_correo']) }}
+						{{ form_widget(loginForm['username_correo'], {'attr': {'class': 'form-control'}}) }}
+						{{ form_errors(loginForm['username_correo']) }}
+					</div>
+
+					<div class="mb-3">
+						{{ form_label(loginForm.password) }}
+						{{ form_widget(loginForm.password, {'attr': {'class': 'form-control'}}) }}
+						{{ form_errors(loginForm.password) }}
+					</div>
+
+					<div class="d-grid">
+						<button type="submit" class="btn btn-primary">Iniciar sesión</button>
+					</div>
+
+					{{ form_end(loginForm) }}
+				</div>
+			</article>
+		</div>
+
+		{# Register Section #}
+		<div class="col-md-5">
+			<article class="card">
+				<div class="card-body">
+					<h2 class="text-center mb-4">Crear Cuenta</h2>
+					{{ form_start(registroForm, { 'action': path('auth_registro'), 'method': 'POST' }) }}
+
+					<div class="mb-3">
+						{{ form_label(registroForm.nombre) }}
+						{{ form_widget(registroForm.nombre, {'attr': {'class': 'form-control'}}) }}
+						{{ form_errors(registroForm.nombre) }}
+					</div>
+
+					<div class="mb-3">
+						{{ form_label(registroForm.correo) }}
+						{{ form_widget(registroForm.correo, {'attr': {'class': 'form-control'}}) }}
+						{{ form_errors(registroForm.correo) }}
+					</div>
+
+					<div class="mb-3">
+						{{ form_label(registroForm.username) }}
+						{{ form_widget(registroForm.username, {'attr': {'class': 'form-control'}}) }}
+						{{ form_errors(registroForm.username) }}
+					</div>
+
+					<div class="mb-3">
+						{{ form_label(registroForm.password) }}
+						{{ form_widget(registroForm.password, {'attr': {'class': 'form-control'}}) }}
+						{{ form_errors(registroForm.password) }}
+					</div>
+
+					<div class="mb-3">
+						{{ form_label(registroForm.confirm_password) }}
+						{{ form_widget(registroForm.confirm_password, {'attr': {'class': 'form-control'}}) }}
+						{{ form_errors(registroForm.confirm_password) }}
+					</div>
+
+					<div class="form-check mb-3">
+						{{ form_widget(registroForm.accepted_terms, {'attr': {'class': 'form-check-input'}}) }}
+						{{ form_label(registroForm.accepted_terms, null, {'label_attr': {'class': 'form-check-label'}}) }}
+						{{ form_errors(registroForm.accepted_terms) }}
+					</div>
+
+					<div class="d-grid">
+						<button type="submit" class="btn btn-success">Crear Cuenta</button>
+					</div>
+
+					{{ form_end(registroForm) }}
+				</div>
+			</article>
+		</div>
+	</div>
+</section>
+
+{% endblock %}
+

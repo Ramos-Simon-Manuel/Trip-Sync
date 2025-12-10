@@ -1,0 +1,73 @@
+{# Crear un nuevo destino para el viaje	
+CTAs:
+- Guardar destino
+- Cancelar
+#}
+{% extends 'base_app.html.twig' %}
+
+{% block title %}
+	{{ title }}
+{% endblock %}
+
+{% block content %}
+	<section
+		class="container py-4" aria-labelledby="crear-destino-title">
+		{# Navegación unificada: breadcrumb + pestañas del viaje #}
+		{% include 'secciones/_navigation.html.twig' with {
+        viaje: viaje,
+        seccionActiva: 'destinos',
+        breadcrumbItems: [
+            { label: 'Crear destino', active: true }
+        ]
+    } %}
+
+		<h1 id="crear-destino-title" class="mb-4">Nuevo destino</h1>
+		<p class="text-muted">Añadir un destino al viaje "{{ viaje.titulo }}"</p>
+
+		<div class="row justify-content-center">
+			<div class="col-lg-8">
+				<div class="card">
+					<div class="card-header">
+						<h5 class="mb-0">Información del destino</h5>
+					</div>
+					<div class="card-body">
+						{{ form_start(form) }}
+
+						<div class="row">
+							<div class="col-md-8 mb-3">
+								{{ form_row(form.nombre) }}
+							</div>
+							<div class="col-md-4 mb-3">
+								{{ form_row(form.orden) }}
+							</div>
+						</div>
+
+						<div class="mb-3">
+							{{ form_row(form.descripcion) }}
+						</div>
+
+						<div class="row">
+							<div class="col-md-6 mb-3">
+								{{ form_row(form.fecha_llegada) }}
+							</div>
+							<div class="col-md-6 mb-3">
+								{{ form_row(form.fecha_salida) }}
+							</div>
+						</div>
+
+						<hr>
+
+						<div class="d-flex justify-content-between">
+							<a href="{{ path('viajes_destinos_listado', {'id': viaje.id}) }}" class="btn btn-secondary">
+								Cancelar
+							</a>
+							{{ form_widget(form.guardar) }}
+						</div>
+
+						{{ form_end(form) }}
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+{% endblock %}

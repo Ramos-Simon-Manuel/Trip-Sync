@@ -1,0 +1,101 @@
+{# Cambiar el rol de un participante en el viaje	
+CTAs:
+- Cambiar rol
+- Cancelar
+#}
+{% extends 'base_app.html.twig' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<section class="container py-4" aria-labelledby="cambiar-rol-title">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+                <a href="{{ path('viajes_listado') }}">Mis viajes</a>
+            </li>
+            <li class="breadcrumb-item">
+                <a href="{{ path('viajes_resumen', {id: viaje.id}) }}">{{ viaje.titulo }}</a>
+            </li>
+            <li class="breadcrumb-item">
+                <a href="{{ path('colaboracion_participantes_listado', {id: viaje.id}) }}">Participantes</a>
+            </li>
+            <li class="breadcrumb-item active">Cambiar rol</li>
+        </ol>
+    </nav>
+
+    <h1 id="cambiar-rol-title" class="mb-4">
+        <i class="fas fa-user-cog me-2"></i>Cambiar rol de participante
+    </h1>
+
+    <div class="row">
+        <div class="col-md-8">
+            <article class="card">
+                <header class="card-header bg-primary bg-opacity-10">
+                    <h5 class="mb-0">Confirmación de cambio de rol</h5>
+                </header>
+                <div class="card-body">
+                    <form method="POST" action="{{ path('colaboracion_participantes_cambiar_rol', {id: viaje.id, participanteId: participante.id}) }}">
+                        {# Mostrar participante #}
+                        <div class="mb-3">
+                            <label class="form-label">
+                                <strong>Participante:</strong>
+                            </label>
+                            <p class="form-control-plaintext">{{ participante.usuario.nombre }}</p>
+                        </div>
+
+                        {# Nuevo rol #}
+                        <div class="mb-3">
+                            <label for="nuevo_rol" class="form-label">
+                                <strong>Nuevo rol:</strong>
+                            </label>
+                            <select class="form-select" id="nuevo_rol" name="nuevo_rol" required>
+                                <option value="">Selecciona un rol...</option>
+                                <option value="admin" {{ participante.esAdmin ? '' : 'selected' }}>Administrador</option>
+                                <option value="miembro" {{ participante.esAdmin ? 'selected' : '' }}>Miembro</option>
+                            </select>
+                            <small class="text-muted">
+                                <i class="fas fa-info-circle me-1"></i>
+                                Los administradores tienen permisos completos sobre el viaje
+                            </small>
+                        </div>
+
+                        {# Token CSRF #}
+                        <input type="hidden" name="_token" value="{{ csrf_token('cambiar_rol_' ~ participante.id) }}" />
+
+                        {# Botones #}
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-user-cog me-2"></i>Cambiar rol
+                            </button>
+                            <a href="{{ path('colaboracion_participantes_listado', {id: viaje.id}) }}" class="btn btn-outline-secondary">
+                                Cancelar
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </article>
+        </div>
+
+        <div class="col-md-4">
+            <article class="card">
+                <header class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-info-circle me-2"></i>Información</h6>
+                </header>
+                <div class="card-body">
+                    <h6 class="mb-2">Cambio directo de rol</h6>
+                    <p class="small text-muted mb-3">
+                        Como administrador, puedes cambiar directamente el rol de un participante.
+                    </p>
+
+                    <h6 class="mb-2">Roles disponibles</h6>
+                    <ul class="small text-muted mb-0">
+                        <li><strong>Administrador:</strong> Gestión completa del viaje</li>
+                        <li><strong>Miembro:</strong> Participación básica</li>
+                    </ul>
+                </div>
+            </article>
+        </div>
+    </div>
+</section>
+{% endblock %}

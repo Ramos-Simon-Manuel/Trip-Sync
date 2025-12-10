@@ -1,0 +1,146 @@
+{# Descripción: Página para que un usuario elimine su cuenta, mostrando advertencias sobre la acción irreversible y detalles sobre qué sucederá con sus datos.
+CTAs: 
+- Confirmar eliminación
+- Cancelar
+#}
+{% extends 'base_app.html.twig' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<section class="container py-4" aria-labelledby="eliminar-title">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <h1 id="eliminar-title" class="mb-4 text-danger">
+                <i class="fas fa-exclamation-triangle me-2"></i>Eliminar mi cuenta
+            </h1>
+
+            {# Advertencia principal #}
+            <article class="alert alert-danger" role="alert">
+                <h5 class="alert-heading">
+                    <i class="fas fa-exclamation-circle me-2"></i>¡Atención! Esta acción es IRREVERSIBLE
+                </h5>
+                <p class="mb-0">
+                    Al eliminar tu cuenta, tu información personal será <strong>anonimizada permanentemente</strong>.
+                    No podremos recuperar tus datos una vez completado el proceso.
+                </p>
+            </article>
+
+            {# Información sobre qué sucederá #}
+            <article class="card mb-4">
+                <header class="card-header bg-warning bg-opacity-10">
+                    <h5 class="mb-0">¿Qué sucederá al eliminar tu cuenta?</h5>
+                </header>
+                <div class="card-body">
+                    <ul class="mb-0">
+                        <li><strong>Datos personales anonimizados:</strong> Tu nombre, email, usuario, biografía y avatar serán reemplazados por texto genérico.</li>
+                        <li><strong>No se podrá recuperar:</strong> Esta acción es permanente según el Art. 17 del RGPD (Derecho al olvido).</li>
+                        <li><strong>Viajes preservados:</strong> Los viajes en los que participaste se mantendrán para los demás miembros, pero tu identidad aparecerá como "Usuario eliminado".</li>
+                        <li><strong>Gastos y actividades:</strong> Tus contribuciones se mantendrán para la contabilidad del grupo, pero anónimas.</li>
+                        <li><strong>Sesión cerrada:</strong> Se cerrará tu sesión automáticamente.</li>
+                    </ul>
+                </div>
+            </article>
+
+            {# Estadísticas del usuario #}
+            <article class="card mb-4">
+                <header class="card-header">
+                    <h5 class="mb-0">Tu actividad en TripSync</h5>
+                </header>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <div class="p-3 border rounded">
+                                <h3 class="text-primary mb-0">{{ total_viajes }}</h3>
+                                <small class="text-muted">Viajes</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-3 border rounded">
+                                <h3 class="text-success mb-0">{{ admin_en }}</h3>
+                                <small class="text-muted">Como administrador</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            {# Alternativas #}
+            <article class="alert alert-info" role="alert">
+                <h6 class="alert-heading">
+                    <i class="fas fa-info-circle me-2"></i>¿Estás seguro?
+                </h6>
+                <p class="mb-2">Antes de eliminar tu cuenta, considera estas alternativas:</p>
+                <ul class="mb-0">
+                    <li><a href="{{ path('rgpd_exportar') }}" class="alert-link">Exportar tus datos</a> para guardar una copia antes de eliminar.</li>
+                    <li><a href="{{ path('auth_configuracion_privacidad') }}" class="alert-link">Ajustar tu configuración de privacidad</a> en lugar de eliminar la cuenta.</li>
+                    <li><strong>Pausar tu cuenta:</strong> Puedes dejar de usar TripSync sin eliminar tu cuenta.</li>
+                </ul>
+            </article>
+
+            {# Formulario de confirmación #}
+            <article class="card border-danger">
+                <header class="card-header bg-danger text-white">
+                    <h5 class="mb-0">Confirmar eliminación de cuenta</h5>
+                </header>
+                <div class="card-body">
+                    <form method="POST" action="{{ path('rgpd_eliminar_cuenta') }}">
+                        {# CSRF Protection #}
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('delete_account') }}">
+
+                        {# Contraseña #}
+                        <div class="mb-3">
+                            <label for="password" class="form-label">
+                                <strong>Ingresa tu contraseña para confirmar:</strong>
+                            </label>
+                            <input type="password" 
+                                   class="form-control" 
+                                   id="password" 
+                                   name="password" 
+                                   required
+                                   placeholder="Tu contraseña actual">
+                        </div>
+
+                        {# Checkbox de confirmación #}
+                        <div class="mb-3 form-check">
+                            <input type="checkbox" 
+                                   class="form-check-input" 
+                                   id="confirmar" 
+                                   name="confirmar" 
+                                   value="SI" 
+                                   required>
+                            <label class="form-check-label" for="confirmar">
+                                <strong>Entiendo que esta acción es irreversible</strong> y que mis datos personales serán anonimizados permanentemente.
+                            </label>
+                        </div>
+
+                        {# Botones #}
+                        <div class="row">
+                            <div class="col-md-6 mb-2">
+                                <a href="{{ path('auth_perfil') }}" class="btn btn-outline-secondary w-100">
+                                    <i class="fas fa-arrow-left me-2"></i>Cancelar
+                                </a>
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <button type="submit" class="btn btn-danger w-100">
+                                    <i class="fas fa-trash-alt me-2"></i>Eliminar mi cuenta definitivamente
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </article>
+
+            {# Información legal #}
+            <div class="mt-3 text-center">
+                <small class="text-muted">
+                    <i class="fas fa-balance-scale me-1"></i>
+                    Este proceso cumple con el Artículo 17 del RGPD (Derecho al olvido).
+                    Para más información, consulta nuestra 
+                    <a href="/legal/politica-privacidad.html" target="_blank">Política de Privacidad</a>.
+                </small>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

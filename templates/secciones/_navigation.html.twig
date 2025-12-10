@@ -1,0 +1,184 @@
+{# Descripción: Componente de navegación para las secciones de un viaje, incluyendo breadcrumb jerárquico y pestañas contextuales.
+CTAs:
+- Ir a Finanzas
+- Ir a Viaje
+- Resumen
+- Destinos
+- Alojamientos
+- Actividades
+- Participantes
+- Finanzas
+- Presupuesto
+- Gastos
+- Bote
+- Liquidaciones
+#}
+
+{% if viaje is defined and seccionActiva is defined %}
+	{% set esSeccionFinanzas = seccionActiva starts with 'finanzas-' %}
+
+	{# ========== BREADCRUMB JERÁRQUICO ========== #}
+	<nav aria-label="breadcrumb">
+		<ol class="breadcrumb">
+			<li class="breadcrumb-item">
+				<a href="{{ path('dashboard_panel_principal') }}">Panel Principal</a>
+			</li>
+			<li class="breadcrumb-item">
+				<a href="{{ path('viajes_listado') }}">Mis Viajes</a>
+			</li>
+			<li class="breadcrumb-item active" aria-current="page">{{ viaje.titulo }}</li>
+		</ol>
+	</nav>
+
+	{# ========== PESTAÑAS CONTEXTUALES ========== #}
+	<ul
+		class="nav nav-tabs mb-4">
+		{# Pestaña Resumen (siempre visible) #}
+		<li class="nav-item">
+			<a class="nav-link {{ seccionActiva == 'resumen' ? 'active' : '' }}" href="{{ path('viajes_resumen', {id: viaje.id}) }}">
+				<i class="fas fa-home me-1"></i>Resumen
+			</a>
+		</li>
+
+		{% if not esSeccionFinanzas %}
+			{# ========== SECCIÓN VIAJE ACTIVA ========== #}
+			<li class="nav-item d-none d-lg-block">
+				<a class="nav-link {{ seccionActiva == 'destinos' ? 'active' : '' }}" href="{{ path('viajes_destinos_listado', {id: viaje.id}) }}">
+					<i class="fas fa-map-marker-alt me-1"></i>Destinos
+				</a>
+			</li>
+			<li class="nav-item d-none d-lg-block">
+				<a class="nav-link {{ seccionActiva == 'alojamientos' ? 'active' : '' }}" href="{{ path('viajes_alojamientos_listado', {id: viaje.id}) }}">
+					<i class="fas fa-hotel me-1"></i>Alojamientos
+				</a>
+			</li>
+			<li class="nav-item d-none d-lg-block">
+				<a class="nav-link {{ seccionActiva == 'actividades' ? 'active' : '' }}" href="{{ path('viajes_actividades_listado', {id: viaje.id}) }}">
+					<i class="fas fa-calendar-check me-1"></i>Actividades
+				</a>
+			</li>
+			<li class="nav-item d-none d-lg-block">
+				<a class="nav-link {{ seccionActiva == 'participantes' ? 'active' : '' }}" href="{{ path('colaboracion_participantes_listado', {id: viaje.id}) }}">
+					<i class="fas fa-users me-1"></i>Participantes
+				</a>
+			</li>
+
+			{# Botón para ir a sección Finanzas #}
+			<li class="nav-item ms-auto d-none d-lg-block">
+				<a class="btn btn-primary btn-sm" href="{{ path('finanzas_index', {id: viaje.id}) }}">
+					Ir a Finanzas<i class="fas fa-arrow-right ms-1"></i>
+				</a>
+			</li>
+
+			{# Dropdown móvil para Viaje #}
+			<li class="nav-item dropdown d-lg-none">
+				<a class="nav-link dropdown-toggle" href="#" id="dropdownViaje" role="button" data-bs-toggle="dropdown" data-bs-auto-close="true" aria-expanded="false">
+					<i class="fas fa-suitcase me-1"></i>Viaje
+				</a>
+				<ul class="dropdown-menu" aria-labelledby="dropdownViaje">
+					<li>
+						<a class="dropdown-item {{ seccionActiva == 'destinos' ? 'active' : '' }}" href="{{ path('viajes_destinos_listado', {id: viaje.id}) }}">
+							<i class="fas fa-map-marker-alt me-2"></i>Destinos
+						</a>
+					</li>
+					<li>
+						<a class="dropdown-item {{ seccionActiva == 'actividades' ? 'active' : '' }}" href="{{ path('viajes_actividades_listado', {id: viaje.id}) }}">
+							<i class="fas fa-calendar-check me-2"></i>Actividades
+						</a>
+					</li>
+					<li>
+						<a class="dropdown-item {{ seccionActiva == 'alojamientos' ? 'active' : '' }}" href="{{ path('viajes_alojamientos_listado', {id: viaje.id}) }}">
+							<i class="fas fa-hotel me-2"></i>Alojamientos
+						</a>
+					</li>
+					<li>
+						<a class="dropdown-item {{ seccionActiva == 'participantes' ? 'active' : '' }}" href="{{ path('colaboracion_participantes_listado', {id: viaje.id}) }}">
+							<i class="fas fa-users me-2"></i>Participantes
+						</a>
+					</li>
+					<li><hr class="dropdown-divider"></li>
+					<li>
+						<a class="dropdown-item text-primary" href="{{ path('finanzas_index', {id: viaje.id}) }}">
+							<i class="fas fa-arrow-right me-2"></i>Ir a Finanzas
+						</a>
+					</li>
+				</ul>
+			</li>
+
+		{% else %}
+			{# ========== SECCIÓN FINANZAS ACTIVA ========== #}
+			<li class="nav-item d-none d-lg-block">
+				<a class="nav-link {{ seccionActiva == 'finanzas-resumen' ? 'active' : '' }}" href="{{ path('finanzas_index', {id: viaje.id}) }}">
+					<i class="fas fa-chart-line me-1"></i>Finanzas
+				</a>
+			</li>
+			<li class="nav-item d-none d-lg-block">
+				<a class="nav-link {{ seccionActiva == 'finanzas-presupuesto' ? 'active' : '' }}" href="{{ path('finanzas_presupuesto', {id: viaje.id}) }}">
+					<i class="fas fa-calculator me-1"></i>Presupuesto
+				</a>
+			</li>
+			<li class="nav-item d-none d-lg-block">
+				<a class="nav-link {{ seccionActiva == 'finanzas-gastos' ? 'active' : '' }}" href="{{ path('finanzas_cartera', {id: viaje.id}) }}">
+					<i class="fas fa-receipt me-1"></i>Gastos
+				</a>
+			</li>
+			<li class="nav-item d-none d-lg-block">
+				<a class="nav-link {{ seccionActiva == 'finanzas-bote' ? 'active' : '' }}" href="{{ path('finanzas_bote', {id: viaje.id}) }}">
+					<i class="fas fa-piggy-bank me-1"></i>Bote
+				</a>
+			</li>
+			<li class="nav-item d-none d-lg-block">
+				<a class="nav-link {{ seccionActiva == 'finanzas-liquidaciones' ? 'active' : '' }}" href="{{ path('finanzas_liquidaciones', {id: viaje.id}) }}">
+					<i class="fas fa-balance-scale me-1"></i>Liquidaciones
+				</a>
+			</li>
+
+			{# Botón para ir a sección Viaje #}
+			<li class="nav-item ms-auto d-none d-lg-block">
+				<a class="btn btn-outline-primary btn-sm" href="{{ path('viajes_destinos_listado', {id: viaje.id}) }}">
+					<i class="fas fa-arrow-left me-1"></i>Ir a Viaje
+				</a>
+			</li>
+
+			{# Dropdown móvil para Finanzas #}
+			<li class="nav-item dropdown d-lg-none">
+				<a class="nav-link dropdown-toggle" href="#" id="dropdownFinanzas" role="button" data-bs-toggle="dropdown" data-bs-auto-close="true" aria-expanded="false">
+					<i class="fas fa-wallet me-1"></i>Finanzas
+				</a>
+				<ul class="dropdown-menu" aria-labelledby="dropdownFinanzas">
+					<li>
+						<a class="dropdown-item {{ seccionActiva == 'finanzas-resumen' ? 'active' : '' }}" href="{{ path('finanzas_index', {id: viaje.id}) }}">
+							<i class="fas fa-chart-line me-2"></i>Resumen
+						</a>
+					</li>
+					<li>
+						<a class="dropdown-item {{ seccionActiva == 'finanzas-presupuesto' ? 'active' : '' }}" href="{{ path('finanzas_presupuesto', {id: viaje.id}) }}">
+							<i class="fas fa-calculator me-2"></i>Presupuesto
+						</a>
+					</li>
+					<li>
+						<a class="dropdown-item {{ seccionActiva == 'finanzas-gastos' ? 'active' : '' }}" href="{{ path('finanzas_cartera', {id: viaje.id}) }}">
+							<i class="fas fa-receipt me-2"></i>Gastos
+						</a>
+					</li>
+					<li>
+						<a class="dropdown-item {{ seccionActiva == 'finanzas-bote' ? 'active' : '' }}" href="{{ path('finanzas_bote', {id: viaje.id}) }}">
+							<i class="fas fa-piggy-bank me-2"></i>Bote
+						</a>
+					</li>
+					<li>
+						<a class="dropdown-item {{ seccionActiva == 'finanzas-liquidaciones' ? 'active' : '' }}" href="{{ path('finanzas_liquidaciones', {id: viaje.id}) }}">
+							<i class="fas fa-balance-scale me-2"></i>Liquidaciones
+						</a>
+					</li>
+					<li><hr class="dropdown-divider"></li>
+					<li>
+						<a class="dropdown-item text-primary" href="{{ path('viajes_destinos_listado', {id: viaje.id}) }}">
+							<i class="fas fa-arrow-left me-2"></i>Ir a Viaje
+						</a>
+					</li>
+				</ul>
+			</li>
+		{% endif %}
+	</ul>
+{% endif %}
